@@ -7,6 +7,16 @@ const ANNOUNCEMENT_STORAGE_KEY = 'mysuite-resident-announcements-v2';
    recent, and each row on the home dashboard states its own age. */
 const ANNOUNCEMENT_SEED = [
   {
+    id: 'ann-1004',
+    title: 'Lobby refresh',
+    summary: 'New seating arrives next week. The lobby will remain open.',
+    body: 'New seating and updated furnishings will arrive in the lobby next week. The lobby will remain open during delivery. Please leave room for the delivery team.',
+    category: 'Building update',
+    icon: 'building',
+    postedAt: demoDaysAgo(0, 8, 0),
+    postedBy: 'Building management'
+  },
+  {
     id: 'ann-1003',
     title: 'Pool maintenance',
     summary: 'Pool will be closed on Friday for scheduled maintenance.',
@@ -19,6 +29,8 @@ const ANNOUNCEMENT_SEED = [
   {
     id: 'ann-1002',
     title: 'Community social',
+    type: 'event',
+    eventWhen: 'This Saturday, 3-5 PM',
     summary: 'Meet your neighbours this Saturday in the common room.',
     body: 'Join your neighbours in the common room this Saturday from 3:00–5:00 PM. Drop by for coffee, conversation, and a chance to meet the community.',
     category: 'Community',

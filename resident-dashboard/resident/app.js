@@ -165,7 +165,7 @@ function freeWindowSuggestionHtml(now = new Date()) {
   const slot = nextFreeWindow(now);
   const partOfDay = now.getHours() >= 17 ? 'tonight' : 'today';
   const detail = slot
-    ? `${slot.name} is free ${partOfDay} ${homeMinutesLabel(slot.start)} – ${homeMinutesLabel(slot.end)}.`
+    ? `${slot.name} is free ${partOfDay} ${homeMinutesLabel(slot.start)} \u2013 ${homeMinutesLabel(slot.end)}.`
     : 'Choose a space and time that suits you.';
   return `<div class="home-suggest">
     <span class="home-suggest-icon"><i data-icon="calendar"></i></span>
@@ -272,6 +272,12 @@ const actions = {
   'close-menu': closeMenu,
   'close-modal': () => modal.close(),
 
+  'view-calendar': () => openModal('Community Calendar', homeEventsCalendar()),
+  'make-payment': () => {
+    const payment = homeNextPayment();
+    if (!payment) return openModal('Make Payment', '<p>Nothing due right now.</p>');
+    openModal('Make Payment', `<div class="home-due"><strong>Condo Fee</strong><span class="home-due-amount">${homeBriefEscape(homeBriefMoney(payment.amountCents))}</span><span>Due ${homeBriefEscape(homeBriefShortDate(payment.dueDate))}</span></div><p>Online payments are not connected in this preview.</p>`);
+  },
   'view-payments': () => openModal('Payments', typeof homePaymentsDialog === 'function' ? homePaymentsDialog() : '<p>Payments are unavailable right now.</p>'),
   notifications: () => openModal('Notifications', typeof homeNotificationsDialog === 'function' ? homeNotificationsDialog() : '<p>Nothing new right now.</p>'),
   profile: () => {
@@ -281,14 +287,14 @@ const actions = {
   },
 
   shop: () => openModal('Fobs & essentials', '<p>A preview of the essentials available through your building.</p><div class="dialog-info">Entry fobs · Batteries · Everyday supplies</div><p>Ordering is not available yet.</p>'),
-  help: () => openModal('Resident help', '<p>See packages, maintenance, bookings, and building announcements for your home.</p><p>Use this dashboard to stay on top of what is happening in your condominium.</p>')
+  help: () => openModal('Resident help', '<p>See packages, maintenance, bookings, and community updates for your home.</p><p>Use this dashboard to stay on top of what is happening in your condominium.</p>')
 };
 
 /* ── Standalone copy: pages that live in the full portal ──── */
 /* This dashboard is served on its own, so these destinations would otherwise
    reload the page with no explanation. */
 const STANDALONE_PAGE_LABELS = {
-  'announcements.html': 'Announcements',
+  'announcements.html': 'Community Updates',
   'packages.html': 'Packages',
   'contact-directory.html': 'Contact directory',
   'amenities.html': 'Amenities',

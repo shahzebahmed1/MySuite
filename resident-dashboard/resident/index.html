@@ -23,27 +23,28 @@
   <link href="home-dark-mode.css?v=d929640f6459" rel="stylesheet"/>
   <link href="resident-supplied-logo.css?v=cc2687299f4b" rel="stylesheet"/>
   <link href="home-fit-overview.css?v=a54a2b9e8d12" rel="stylesheet"/>
-  <link href="home-priority.css?v=home-brief-4" rel="stylesheet"/>
+  <link href="home-priority.css?v=booking-layout-switch-32" rel="stylesheet"/>
   <script defer="" src="../shared/icons.js?v=1849b2733794">
   </script>
   <script defer="" src="../shared/utils.js?v=4e85d6218aa8">
   </script>
-  <script defer="" src="../shared/mockdata.js?v=home-brief-4">
+  <script defer="" src="../shared/mockdata.js?v=active-fob-numbers-23">
   </script>
   <script defer="" src="packages-data.js?v=home-brief-4">
   </script>
   <script defer="" src="maintenance-data.js?v=home-brief-4">
   </script>
-  <script defer="" src="announcements-data.js?v=home-brief-3">
+  <script defer="" src="announcements-data.js?v=community-booking-24">
   </script>
-  <script defer="" src="app.js?v=home-brief-4">
+  <script defer="" src="app.js?v=bookings-reference-undone-31">
   </script>
-  <script defer="" src="home-priority.js?v=home-brief-4">
+  <script defer="" src="home-priority.js?v=community-title-8">
   </script>
-  <script defer="" src="home-topbar.js?v=835be6c92dd9">
+  <script defer="" src="home-topbar.js?v=corner-cleanup-1">
   </script>
   <script defer="" src="resident-supplied-logo.js?v=da567e51a7c7">
   </script>
+  <script defer src="booking-layout.js?v=1"></script>
  </head>
  <body class="sidebar-merge resident-sidebar" data-dashboard-card-layout="" data-sidebar-palette="original-cream" data-time="afternoon">
   <button aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation" class="mobile-toggle icon-button" data-action="menu">
@@ -71,7 +72,7 @@
     <a class="nav-item" href="announcements.html">
      <i data-icon="megaphone">
      </i>
-     Announcements
+     Community Updates
     </a>
     <a class="nav-item" href="packages.html">
      <i data-icon="package">
@@ -121,6 +122,14 @@
     </a>
    </nav>
    <div class="sidebar-bottom">
+    <fieldset class="booking-layout-control">
+     <legend>Booking layout</legend>
+     <div class="booking-layout-options">
+      <label><input type="radio" name="booking-layout" value="card-first"/><span>Card first</span></label>
+      <label><input type="radio" name="booking-layout" value="title-first" checked/><span>Title first</span></label>
+      <label><input type="radio" name="booking-layout" value="bookings-first"/><span>Bookings first</span></label>
+     </div>
+    </fieldset>
     <a class="logout" href="../">
      <i data-icon="logout">
      </i>
@@ -130,59 +139,52 @@
   </aside>
   <main>
    <section aria-labelledby="home-brief-title" class="home-brief">
+    <div class="home-brief-panel">
+     <div class="home-community">
+      <div class="home-announcements">
     <div class="home-brief-head">
      <h2 id="home-brief-title">
-      Your building
+      Community Updates
      </h2>
-     <span class="home-brief-date" id="home-brief-date">
-     </span>
-    </div>
-    <div class="home-brief-panel">
-     <div class="home-brief-feed">
-      <div class="home-brief-subhead">
-       <h3 class="home-brief-subtitle">
-        Announcements
-       </h3>
        <a class="home-brief-more" href="announcements.html">
-        View all
+        View All Updates
         <i data-icon="chevron">
         </i>
        </a>
-      </div>
-      <ul class="home-brief-list" id="home-brief-list">
-      </ul>
-     </div>
-     <aside aria-labelledby="home-payments-title" class="home-brief-side">
-      <div class="home-brief-subhead">
-       <h3 class="home-brief-subtitle" id="home-payments-title">
-        Upcoming payments
-       </h3>
-       <button class="home-brief-more" data-action="view-payments" type="button">
-        View payments
-       </button>
-      </div>
-      <div id="home-payments-panel">
-      </div>
-     </aside>
     </div>
-   </section>
-   <section aria-label="Resident dashboard" class="dashboard">
-    <article class="card schedule" id="schedule">
-     <div class="card-heading">
-      <h2>
-       Upcoming Bookings
-      </h2>
-      <a class="button outline compact" href="amenities.html">
-       View Bookings
-      </a>
+     <div class="home-brief-feed">
+      <ul class="home-brief-list" id="home-brief-list"></ul>
      </div>
-     <div id="schedule-list">
+      <section class="home-upcoming-events" aria-labelledby="community-events-title">
+       <div class="home-brief-head">
+        <h2 id="community-events-title">Upcoming Events</h2>
+        <a class="home-calendar-link" href="#community-calendar" data-action="view-calendar">View Calendar <i data-icon="chevron"></i></a>
+       </div>
+       <div class="home-events-card">
+        <ul class="home-brief-list" id="home-events-list"></ul>
+       </div>
+      </section>
+      </div>
+      <div class="home-bookings-column">
+       <div class="home-brief-head bookings-group-heading">
+        <h2>My Bookings</h2>
+       </div>
+    <article class="card schedule" id="schedule">
+     <div id="schedule-list"></div>
+    </article>
+    <article aria-label="Book a Space" class="card booking-promo" id="booking-promo">
+     <div class="booking-promo-panel">
+      <div class="booking-promo-content">
+       <h3>Book a space</h3>
+       <p>Book a space. Your reservations are below.</p>
+       <a class="button" href="amenities.html">Create Booking <i data-icon="arrow"></i></a>
+      </div>
      </div>
     </article>
     <article class="card maint-queue" id="maint-queue">
      <div class="card-heading">
       <h2>
-       Maintenance Requests
+       My Service Requests
       </h2>
       <a class="button outline compact" href="maintenance.html" id="home-maint-view-all">
        View All
@@ -191,20 +193,20 @@
      <div id="maint-list">
      </div>
     </article>
-    <article aria-labelledby="suite-record-title" class="card home-record" id="suite-record">
-     <div class="card-heading">
-      <h2 id="suite-record-title">
-       Your suite
-      </h2>
-      <a class="button outline compact" href="contact-directory.html">
-       Front desk
-      </a>
+      </div>
+     </div>
+     <div class="home-reference">
+     <div class="home-payments-section">
+      <div class="home-brief-head">
+       <h2>Payments</h2>
+      </div>
+    <article aria-label="Condo fee and suite details" class="card home-record" id="suite-record">
+     <div class="suite-payment" id="home-payments-panel">
      </div>
      <ul class="home-panel-block" id="suite-record-list">
      </ul>
-     <p class="home-record-desk" id="suite-record-desk">
-     </p>
     </article>
+     </div>
     <article aria-labelledby="violations-title" class="card home-violations" id="violations">
      <div class="card-heading">
       <h2 id="violations-title">
@@ -217,47 +219,7 @@
      <div class="home-panel-block" id="violations-list">
      </div>
     </article>
-    <article aria-labelledby="ack-title" class="card home-acknowledgements" id="acknowledgements">
-     <div class="card-heading">
-      <h2 id="ack-title">
-       Notices to acknowledge
-      </h2>
-      <span class="home-count" id="ack-count">
-      </span>
-     </div>
-     <div class="home-panel-block" id="ack-list">
-     </div>
-    </article>
-    <article aria-labelledby="booking-promo-title" class="card booking-promo" id="booking-promo">
-     <div class="card-heading">
-      <h2 id="booking-promo-title">
-       Book a Space
-      </h2>
-     </div>
-     <div class="booking-promo-panel">
-      <div class="booking-promo-content">
-       <h3>
-        Find a space.
-        <br/>
-        Make a booking.
-       </h3>
-       <p>
-        Reserve a space in your building.
-       </p>
-       <a class="button" href="amenities.html">
-        Create Booking
-        <i data-icon="arrow">
-        </i>
-       </a>
-      </div>
-     </div>
-    </article>
-    <article aria-labelledby="shop-title" class="card shop" id="shop">
-     <div class="card-heading">
-      <h2 id="shop-title">
-       Shop
-      </h2>
-     </div>
+    <article aria-label="Shop" class="card shop" id="shop">
      <div class="monochrome-shop-panel">
       <div class="shop-content">
        <h3>
@@ -276,18 +238,8 @@
       </div>
      </div>
     </article>
-    <article class="card packages" id="packages">
-     <div class="card-heading">
-      <h2>
-       Recent Packages
-      </h2>
-      <a class="button outline compact" href="packages.html" id="home-package-view-all">
-       View All
-      </a>
      </div>
-     <div id="home-package-list">
-     </div>
-    </article>
+    </div>
    </section>
    <footer class="page-footer">
     <span>

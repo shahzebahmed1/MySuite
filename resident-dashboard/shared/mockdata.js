@@ -423,7 +423,7 @@ const MOCK_DATA = {
   /* What the building holds on file for the signed-in suite. */
   suiteRecord: {
     rows: [
-      { label: 'Entry fob', value: 'Expires Jun 2027', pill: 'Active', tone: 'done' },
+      { label: 'Active Fobs', value: 'Fob #1483, Fob #2948' },
       { label: 'Parking', value: 'P2 · Stall 114' },
       { label: 'Storage', value: 'Locker 2B' },
       { label: 'Insurance', value: 'Wawanesa · expires Mar 15, 2027', pill: 'On file', tone: 'done' },
@@ -435,6 +435,7 @@ const MOCK_DATA = {
      Status is derived from the clock in resident/app.js — do not hardcode labels. */
   amenitySchedule: [
     { date: demoDaysAhead(1), time: '2:00 PM', amenity: 'Pool', suite: '101', residentName: 'Maria Santos', duration: '1 hour' },
+    { date: demoDaysAhead(2), time: '6:00 PM', amenity: 'Gym', suite: '101', residentName: 'Maria Santos', duration: '1 hour' },
     { date: demoDaysAhead(2), time: '5:00 PM', amenity: 'Gym', suite: '204', residentName: 'David Chen', duration: '2 hours' },
     { date: demoDaysAhead(2), time: '6:00 PM', amenity: 'Common room', suite: '803', residentName: 'Yuki Tanaka', duration: '2 hours' },
     { date: demoDaysAhead(4), time: '10:00 AM', amenity: 'Pool', suite: '312', residentName: 'Priya Nair', duration: '1 hour' }

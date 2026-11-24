@@ -43,16 +43,6 @@ function homeBriefRelativeDay(iso, now = new Date()) {
 }
 
 /* ── Band heading ─────────────────────────────────────────── */
-/* The band is labelled with the date rather than "Today": nothing inside it is
-   guaranteed to be from today, so every row states its own age instead. */
-function renderHomeBriefDate() {
-  const title = document.querySelector('#home-brief-title');
-  const context = document.querySelector('#home-brief-date');
-  const now = new Date();
-  if (title) title.textContent = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
-  if (context) context.textContent = MOCK_DATA.building?.name || 'Your building';
-}
-
 /** "today 9:20 a.m." / "yesterday" / "5 days ago" / "last week" */
 function homeBriefAge(iso, now = new Date()) {
   const date = new Date(iso);
@@ -76,7 +66,7 @@ function homeAnnouncements() {
   const existing = getAnnouncements();
   const seeds = typeof ANNOUNCEMENT_SEED !== 'undefined' ? ANNOUNCEMENT_SEED : [];
   return sortAnnouncementsNewestFirst([
-    ...existing,
+    ...existing.map(item => ({ ...seeds.find(seed => seed.id === item.id), ...item })),
     ...seeds.filter(seed => !existing.some(item => item.id === seed.id))
   ]);
 }
@@ -84,14 +74,14 @@ function homeAnnouncements() {
 function renderHomeNotices() {
   const list = document.querySelector('#home-brief-list');
   if (!list) return;
-  const items = homeAnnouncements().slice(0, 3);
-  if (!items.length) {
-    list.innerHTML = '<li class="home-card-empty">No announcements right now.</li>';
-    return;
-  }
-  list.innerHTML = items.map(notice => {
+  const items = homeAnnouncements();
+  const events = document.querySelector('#home-events-list');
+  const isEvent = notice => notice.type === 'event';
+  const renderNotice = notice => {
     const icon = ['pool', 'building', 'users', 'megaphone'].includes(notice.icon) ? notice.icon : 'megaphone';
-    const meta = [notice.category, homeBriefAge(notice.postedAt)].filter(Boolean).join(' · ');
+    const meta = notice.type === 'event' && notice.eventWhen
+      ? notice.eventWhen
+      : [notice.category, homeBriefAge(notice.postedAt)].filter(Boolean).join(' · ');
     return `<li>
       <button class="home-notice" type="button" data-announcement="${homeBriefEscape(notice.id)}">
         <span class="home-notice-icon"><i data-icon="${icon}"></i></span>
@@ -103,7 +93,14 @@ function renderHomeNotices() {
         <i data-icon="chevron"></i>
       </button>
     </li>`;
-  }).join('');
+  };
+  list.innerHTML = items.slice(0, 4).map(renderNotice).join('')
+    || '<li class="home-card-empty">No announcements right now.</li>';
+  if (events) {
+    events.innerHTML = items.filter(isEvent).slice(0, 3).map(renderNotice).join('')
+      || '<li class="home-card-empty">No upcoming events right now.</li>';
+    renderIcons(events);
+  }
   renderIcons(list);
 }
 
@@ -145,29 +142,26 @@ function renderHomePayments() {
     panel.innerHTML = '<p class="home-due-empty">Nothing due right now.</p>';
     return;
   }
-  const paid = homeLastPaidPayment();
   const dueLine = homePaymentOverdue(payment)
-    ? `Overdue · was due ${homeBriefShortDate(payment.dueDate)}`
-    : `Due ${homeBriefShortDate(payment.dueDate)} · ${homeBriefRelativeDay(payment.dueDate)}`;
+    ? `Overdue ? was due ${homeBriefShortDate(payment.dueDate)}`
+    : `Due ${homeBriefRelativeDay(payment.dueDate).replace(/days?/g, word => word === 'day' ? 'Day' : 'Days')}`;
   panel.innerHTML = `<div class="home-due">
       <span class="home-due-amount">${homeBriefEscape(homeBriefMoney(payment.amountCents))}</span>
       <span class="home-due-copy">
-        <strong>${homeBriefEscape(payment.label || 'Upcoming payment')}</strong>
+        <strong>Condo Fee</strong>
         <span>${homeBriefEscape(dueLine)}</span>
+        <span class="home-pill suite-autopay is-${payment.autopay ? 'done' : 'needs'}">Autopay ${payment.autopay ? 'On' : 'Off'}</span>
       </span>
-      <span class="home-due-flags">
-        <span class="home-pill is-${payment.autopay ? 'done' : 'needs'}">${payment.autopay ? 'Autopay on' : 'Autopay off'}</span>
-        ${paid ? `<span class="home-due-last">Last paid ${homeBriefEscape(homeBriefShortDate(paid.paidOn || paid.dueDate))}</span>` : ''}
-      </span>
-    </div>
-    ${payment.covers ? `<p class="home-due-caption">${homeBriefEscape(payment.covers)}</p>` : ''}`;
+      <button class="suite-make-payment" data-action="make-payment" type="button">Make Payment</button>
+    </div>`;
 }
 
 /* ── Your suite ───────────────────────────────────────────── */
 function renderHomeSuiteRecord() {
   const list = document.querySelector('#suite-record-list');
   if (!list) return;
-  const rows = Array.isArray(MOCK_DATA.suiteRecord?.rows) ? MOCK_DATA.suiteRecord.rows : [];
+  const rows = (Array.isArray(MOCK_DATA.suiteRecord?.rows) ? MOCK_DATA.suiteRecord.rows : [])
+    .filter(row => ['Active Fobs', 'Parking', 'Storage'].includes(row.label));
   list.innerHTML = rows.length
     ? rows.map(row => `<li class="home-record-row">
         <span class="home-record-label">${homeBriefEscape(row.label)}</span>
@@ -175,14 +169,6 @@ function renderHomeSuiteRecord() {
       </li>`).join('')
     : '<li class="home-card-empty">Suite details are not available.</li>';
 
-  const desk = document.querySelector('#suite-record-desk');
-  if (!desk) return;
-  const info = MOCK_DATA.frontDesk;
-  if (!info) { desk.hidden = true; return; }
-  const phone = String(info.phone || '');
-  desk.hidden = false;
-  desk.innerHTML = `Front desk ${homeBriefEscape(info.hours || '')}`
-    + (phone ? ` · <a href="tel:${homeBriefEscape(phone.replace(/[^\d+]/g, ''))}">${homeBriefEscape(phone)}</a>` : '');
 }
 
 /* ── Notices to acknowledge ───────────────────────────────── */
@@ -398,9 +384,17 @@ function homeBriefRefresh() {
   renderHomeViolations();
 }
 
-renderHomeBriefDate();
 renderHomeSuiteRecord();
 homeBriefRefresh();
 window.addEventListener('focus', homeBriefRefresh);
 window.addEventListener('storage', homeBriefRefresh);
 setInterval(renderHomeNotices, 60 * 1000);
+
+function homeEventsCalendar() {
+  const events = homeAnnouncements().filter(notice => notice.type === 'event');
+  if (!events.length) return '<p>No upcoming events right now.</p>';
+  return `<ul class="home-feed">${events.map(event => `<li class="home-feed-row">
+    <span class="home-feed-icon"><i data-icon="users"></i></span>
+    <span class="home-feed-copy"><strong>${homeBriefEscape(event.title)}</strong><span>${homeBriefEscape(event.eventWhen || '')}</span><span>${homeBriefEscape(event.summary || '')}</span></span>
+  </li>`).join('')}</ul>`;
+}
