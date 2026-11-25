@@ -22,11 +22,6 @@ const server = http.createServer(async (req, res) => {
       return res.end();
     }
     if (pathname === '/favicon.ico') { res.writeHead(204); return res.end(); }
-    // Other portal pages are deliberately excluded from this standalone copy.
-    if (pathname.endsWith('.html') && pathname !== '/resident/index.html') {
-      res.writeHead(302, { Location: '/resident/' });
-      return res.end();
-    }
     const relative = pathname === '/resident/' ? 'resident/index.html' : pathname.slice(1);
     const file = path.resolve(root, relative);
     const inside = path.relative(root, file);

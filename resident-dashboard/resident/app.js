@@ -272,7 +272,7 @@ const actions = {
   'close-menu': closeMenu,
   'close-modal': () => modal.close(),
 
-  'view-calendar': () => openModal('Community Calendar', homeEventsCalendar()),
+  'view-calendar': () => { location.href = 'events.html'; },
   'make-payment': () => {
     const payment = homeNextPayment();
     if (!payment) return openModal('Make Payment', '<p>Nothing due right now.</p>');
@@ -280,6 +280,7 @@ const actions = {
   },
   'view-payments': () => openModal('Payments', typeof homePaymentsDialog === 'function' ? homePaymentsDialog() : '<p>Payments are unavailable right now.</p>'),
   notifications: () => openModal('Notifications', typeof homeNotificationsDialog === 'function' ? homeNotificationsDialog() : '<p>Nothing new right now.</p>'),
+  settings: () => openModal('Settings', '<p>Account and building preferences will live here.</p><div class="dialog-info">Notifications · Appearance · Privacy</div>'),
   profile: () => {
     const resident = getCurrentResident();
     const suite = resident?.suite ? `Suite ${resident.suite}` : '';
@@ -289,31 +290,6 @@ const actions = {
   shop: () => openModal('Fobs & essentials', '<p>A preview of the essentials available through your building.</p><div class="dialog-info">Entry fobs · Batteries · Everyday supplies</div><p>Ordering is not available yet.</p>'),
   help: () => openModal('Resident help', '<p>See packages, maintenance, bookings, and community updates for your home.</p><p>Use this dashboard to stay on top of what is happening in your condominium.</p>')
 };
-
-/* ── Standalone copy: pages that live in the full portal ──── */
-/* This dashboard is served on its own, so these destinations would otherwise
-   reload the page with no explanation. */
-const STANDALONE_PAGE_LABELS = {
-  'announcements.html': 'Community Updates',
-  'packages.html': 'Packages',
-  'contact-directory.html': 'Contact directory',
-  'amenities.html': 'Amenities',
-  'elevator-bookings.html': 'Elevator bookings',
-  'maintenance.html': 'Maintenance',
-  'long-term-absence.html': 'Long-term absence',
-  'incident-report.html': 'Incident reports',
-  'daily-log.html': 'Activity log',
-  '../': 'Log out'
-};
-
-document.addEventListener('click', event => {
-  const link = event.target.closest('a[href]');
-  if (!link || link.target === '_blank') return;
-  const label = STANDALONE_PAGE_LABELS[link.getAttribute('href')];
-  if (!label) return;
-  event.preventDefault();
-  toast(`${label} is not part of this standalone dashboard.`);
-});
 
 /* ── Event delegation ─────────────────────────────────────── */
 document.addEventListener('click', event => {
@@ -331,7 +307,11 @@ document.addEventListener('click', event => {
   const ann = event.target.closest('[data-announcement]');
   if (ann) {
     const item = findAnnouncementById(ann.dataset.announcement);
-    if (item) openModal(item.title, `${announcementDetailHtml(item)}<p><a class="button compact" href="announcements.html">View all</a></p>`);
+    if (item) {
+      const href = item.type === 'event' ? 'events.html' : 'announcements.html';
+      const label = item.type === 'event' ? 'View events' : 'View all';
+      openModal(item.title, `${announcementDetailHtml(item)}<p><a class="button compact" href="${href}">${label}</a></p>`);
+    }
     return;
   }
 

@@ -94,7 +94,7 @@ function renderHomeNotices() {
       </button>
     </li>`;
   };
-  list.innerHTML = items.slice(0, 4).map(renderNotice).join('')
+  list.innerHTML = items.filter(notice => !isEvent(notice)).slice(0, 4).map(renderNotice).join('')
     || '<li class="home-card-empty">No announcements right now.</li>';
   if (events) {
     events.innerHTML = items.filter(isEvent).slice(0, 3).map(renderNotice).join('')

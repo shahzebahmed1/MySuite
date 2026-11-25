@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width,initial-scale=1" name="viewport"/>
+  <meta content="#fafafa" name="theme-color"/>
+  <title>MySuite — Long-term absence</title>
+  <script src="resident-shared-appearance.js?v=bbf62bc37dee"></script>
+  <script src="home-preferences.js?v=01fd9f25cf9b"></script>
+  <script src="home-dark-mode.js?v=f4466eadf92e"></script>
+  <script src="home-start-position.js?v=9f5832c5b76d"></script>
+  <link href="../shared/tokens.css?v=e0df8a2e8a54" rel="stylesheet"/>
+  <link href="../shared/base.css?v=695979e8e412" rel="stylesheet"/>
+  <link href="home-fonts.css?v=a29019b07f42" rel="stylesheet"/>
+  <link href="home-dashboard.css?v=31481a3b5af7" rel="stylesheet"/>
+  <link href="home-topbar.css?v=title-align-1" rel="stylesheet"/>
+  <link href="home-dark-mode.css?v=d929640f6459" rel="stylesheet"/>
+  <link href="resident-supplied-logo.css?v=cc2687299f4b" rel="stylesheet"/>
+  <link href="home-fit-overview.css?v=a54a2b9e8d12" rel="stylesheet"/>
+  <link href="home-priority.css?v=booking-layout-switch-32" rel="stylesheet"/>
+  <link href="pages.css?v=5" rel="stylesheet"/>
+  <link href="long-term-absence.css?v=1" rel="stylesheet"/>
+  <script defer src="../shared/icons.js?v=1849b2733794"></script>
+  <script defer src="../shared/utils.js?v=4e85d6218aa8"></script>
+  <script defer src="../shared/mockdata.js?v=active-fob-numbers-23"></script>
+  <script defer src="../shared/absence-data.js?v=1"></script>
+  <script defer src="long-term-absence.js?v=1"></script>
+  <script defer src="page-common.js?v=2"></script>
+  <script defer src="home-topbar.js?v=events-page-1"></script>
+  <script defer src="resident-supplied-logo.js?v=da567e51a7c7"></script>
+ </head>
+ <body class="sidebar-merge resident-sidebar" data-dashboard-card-layout="" data-sidebar-palette="original-cream" data-time="afternoon" data-portal-role="resident" data-breadcrumb="Long-term absence">
+  <button aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation" class="mobile-toggle icon-button" data-action="menu">
+   <i data-icon="menu"></i>
+  </button>
+  <div class="scrim" data-action="close-menu"></div>
+  <aside aria-label="Main navigation" class="sidebar" id="sidebar">
+   <a class="brand" href="./">
+    MySuite
+    <span class="brand-dot">.</span>
+   </a>
+   <nav>
+    <a class="nav-item" href="./">
+     <i data-icon="home">
+     </i>
+     Home
+    </a>
+    <p class="nav-group">
+     Your building
+    </p>
+    <a class="nav-item" href="announcements.html">
+     <i data-icon="megaphone">
+     </i>
+     Community Updates
+    </a>
+    <a class="nav-item" href="events.html">
+     <i data-icon="calendar">
+     </i>
+     Events
+    </a>
+    <a class="nav-item" href="packages.html">
+     <i data-icon="package">
+     </i>
+     Packages
+    </a>
+    <a class="nav-item" href="contact-directory.html">
+     <i data-icon="users">
+     </i>
+     Contact directory
+    </a>
+    <p class="nav-group">
+     Home services
+    </p>
+    <a class="nav-item" href="amenities.html">
+     <i data-icon="pool">
+     </i>
+     Amenities
+    </a>
+    <a class="nav-item" href="elevator-bookings.html">
+     <i data-icon="elevator">
+     </i>
+     Book elevator
+    </a>
+    <a class="nav-item" href="maintenance.html">
+     <i data-icon="wrench">
+     </i>
+     Maintenance
+    </a>
+    <a aria-current="page" class="nav-item active" href="long-term-absence.html">
+     <i data-icon="suitcase">
+     </i>
+     Long-term absence
+    </a>
+    <p class="nav-group">
+     Records
+    </p>
+    <a class="nav-item" href="incident-report.html">
+     <i data-icon="alert">
+     </i>
+     Incident Reports
+    </a>
+    <a class="nav-item" href="daily-log.html">
+     <i data-icon="clipboard">
+     </i>
+     Activity Log
+    </a>
+
+   </nav>
+   <div class="sidebar-bottom">
+    <a class="logout" href="../">
+     <i data-icon="logout"></i>
+     Log out
+    </a>
+   </div>
+  </aside>
+  <main>
+   <div class="page-shell">
+    <header class="page-header">
+     <div>
+      <h1>Long-term absence</h1>
+      <p class="welcome-note">Tell the building when you will be away so the desk can help with packages and emergencies.</p>
+     </div>
+    </header>
+    <div class="absence-tabs page-tabs" role="tablist" aria-label="Absence requests">
+     <button type="button" id="absence-tab-create" role="tab" aria-selected="true" aria-controls="absence-create-panel" data-absence-tab="create"><span data-tab-label>Submit a request</span></button>
+     <button type="button" id="absence-tab-open" role="tab" aria-selected="false" aria-controls="absence-requests-panel" tabindex="-1" data-absence-tab="open"><span data-tab-label>Open requests</span><span data-tab-count>0</span></button>
+     <button type="button" id="absence-tab-past" role="tab" aria-selected="false" aria-controls="absence-requests-panel" tabindex="-1" data-absence-tab="past"><span data-tab-label>Past requests</span><span data-tab-count>0</span></button>
+    </div>
+    <div class="absence-layout">
+     <section id="absence-create-panel" class="page-panel" role="tabpanel" aria-labelledby="absence-tab-create" tabindex="0">
+      <h2>Notify the building</h2>
+      <form id="absence-form" class="arrive-form page-form">
+       <div class="arrive-fields">
+        <div class="date-row">
+         <label>Away from<input name="awayFrom" type="date" required></label>
+         <label>Return date<input name="returnDate" type="date" required></label>
+        </div>
+        <label>Emergency contact name<input name="emergencyName" type="text" required autocomplete="name" placeholder="Full name"></label>
+        <label>Emergency contact phone<input name="emergencyPhone" type="tel" required autocomplete="tel" placeholder="Phone number"></label>
+        <fieldset class="check-group">
+         <legend>While you are away</legend>
+         <label class="check-row"><input type="checkbox" name="holdPackages" value="true"><span>Hold packages at the desk</span></label>
+         <label class="check-row"><input type="checkbox" name="checkResidence" value="true"><span>Check the residence periodically</span></label>
+         <label class="check-row"><input type="checkbox" name="waterOff" value="true"><span>Turn water off if possible</span></label>
+        </fieldset>
+        <label>Notes <span class="sr-only">(optional)</span><textarea name="notes" rows="3" maxlength="500" placeholder="Optional details for the desk"></textarea></label>
+       </div>
+       <p id="form-message" class="form-message" role="status" hidden></p>
+       <button class="button" type="submit">Submit notice <i data-icon="arrow"></i></button>
+      </form>
+     </section>
+     <section id="absence-requests-panel" class="page-panel" role="tabpanel" aria-labelledby="absence-tab-open" tabindex="0" hidden>
+      <h2 id="absence-list-title">Open requests</h2>
+      <div id="absence-list" class="page-list"></div>
+      <p id="absence-empty" class="page-empty" hidden>You have no open absence notices.</p>
+     </section>
+    </div>
+   </div>
+   <footer class="page-footer">
+    <span>MySuite · Resident portal.</span>
+    <button data-action="help" type="button">Need a hand?</button>
+   </footer>
+  </main>
+  <dialog id="modal">
+   <div class="dialog-top">
+    <p class="eyebrow">MYSUITE</p>
+    <button aria-label="Close dialog" class="icon-button" data-action="close-modal" type="button">
+     <i data-icon="close"></i>
+    </button>
+   </div>
+   <h2 id="modal-title"></h2>
+   <div id="modal-body"></div>
+  </dialog>
+  <div class="toast" id="toast" role="status"></div>
+ </body>
+</html>

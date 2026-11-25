@@ -1,7 +1,21 @@
 /* Announcements shared by all local portal roles (localStorage).
    Production requires authenticated server-side publishing permissions. */
 
-const ANNOUNCEMENT_STORAGE_KEY = 'mysuite-resident-announcements-v2';
+const ANNOUNCEMENT_STORAGE_KEY = 'mysuite-resident-announcements-v3';
+
+function demoEventAt(daysAhead, hour = 15, minute = 0) {
+  const date = new Date();
+  date.setDate(date.getDate() + daysAhead);
+  const pad = value => String(value).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(hour)}:${pad(minute)}:00`;
+}
+
+function demoEventWhenLabel(daysAhead, rangeLabel) {
+  const date = new Date();
+  date.setDate(date.getDate() + daysAhead);
+  const day = date.toLocaleDateString('en-CA', { weekday: 'long', month: 'short', day: 'numeric' });
+  return rangeLabel ? `${day} · ${rangeLabel}` : day;
+}
 
 /* Posted dates are generated relative to today so the sample always reads as
    recent, and each row on the home dashboard states its own age. */
@@ -30,12 +44,39 @@ const ANNOUNCEMENT_SEED = [
     id: 'ann-1002',
     title: 'Community social',
     type: 'event',
-    eventWhen: 'This Saturday, 3-5 PM',
-    summary: 'Meet your neighbours this Saturday in the common room.',
-    body: 'Join your neighbours in the common room this Saturday from 3:00–5:00 PM. Drop by for coffee, conversation, and a chance to meet the community.',
+    eventDate: demoEventAt(5, 15, 0),
+    eventWhen: demoEventWhenLabel(5, '3–5 PM'),
+    summary: 'Meet your neighbours in the common room.',
+    body: 'Join your neighbours in the common room from 3:00–5:00 PM. Drop by for coffee, conversation, and a chance to meet the community.',
     category: 'Community',
     icon: 'users',
     postedAt: demoDaysAgo(1, 16, 30),
+    postedBy: 'Building management'
+  },
+  {
+    id: 'ann-1005',
+    title: 'Yoga on the terrace',
+    type: 'event',
+    eventDate: demoEventAt(9, 9, 0),
+    eventWhen: demoEventWhenLabel(9, '9–10 AM'),
+    summary: 'Morning stretch session on the 12th-floor terrace.',
+    body: 'Join neighbours for a gentle morning yoga session on the terrace. Bring a mat if you have one — a few extras will be available.',
+    category: 'Community',
+    icon: 'users',
+    postedAt: demoDaysAgo(2, 11, 0),
+    postedBy: 'Building management'
+  },
+  {
+    id: 'ann-1006',
+    title: 'Fire drill briefing',
+    type: 'event',
+    eventDate: demoEventAt(14, 18, 30),
+    eventWhen: demoEventWhenLabel(14, '6:30 PM'),
+    summary: 'Optional walkthrough of building emergency procedures.',
+    body: 'Building management will host a short briefing covering exits, assembly points, and suite safety tips. All residents are welcome.',
+    category: 'Safety',
+    icon: 'alert',
+    postedAt: demoDaysAgo(3, 10, 15),
     postedBy: 'Building management'
   },
   {

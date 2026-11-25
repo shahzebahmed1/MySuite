@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width,initial-scale=1" name="viewport"/>
+  <meta content="#fafafa" name="theme-color"/>
+  <title>MySuite — Activity Log</title>
+  <script src="resident-shared-appearance.js?v=bbf62bc37dee"></script>
+  <script src="home-preferences.js?v=01fd9f25cf9b"></script>
+  <script src="home-dark-mode.js?v=f4466eadf92e"></script>
+  <script src="home-start-position.js?v=9f5832c5b76d"></script>
+  <link href="../shared/tokens.css?v=e0df8a2e8a54" rel="stylesheet"/>
+  <link href="../shared/base.css?v=695979e8e412" rel="stylesheet"/>
+  <link href="home-fonts.css?v=a29019b07f42" rel="stylesheet"/>
+  <link href="home-dashboard.css?v=31481a3b5af7" rel="stylesheet"/>
+  <link href="home-topbar.css?v=title-align-1" rel="stylesheet"/>
+  <link href="home-dark-mode.css?v=d929640f6459" rel="stylesheet"/>
+  <link href="resident-supplied-logo.css?v=cc2687299f4b" rel="stylesheet"/>
+  <link href="home-fit-overview.css?v=a54a2b9e8d12" rel="stylesheet"/>
+  <link href="home-priority.css?v=booking-layout-switch-32" rel="stylesheet"/>
+  <link href="pages.css?v=5" rel="stylesheet"/>
+  <link href="daily-log.css?v=1" rel="stylesheet"/>
+  <script defer src="../shared/icons.js?v=1849b2733794"></script>
+  <script defer src="../shared/utils.js?v=4e85d6218aa8"></script>
+  <script defer src="../shared/mockdata.js?v=active-fob-numbers-23"></script>
+  <script defer src="daily-log.js?v=1"></script>
+  <script defer src="page-common.js?v=2"></script>
+  <script defer src="home-topbar.js?v=events-page-1"></script>
+  <script defer src="resident-supplied-logo.js?v=da567e51a7c7"></script>
+ </head>
+ <body class="sidebar-merge resident-sidebar" data-dashboard-card-layout="" data-sidebar-palette="original-cream" data-time="afternoon" data-portal-role="resident" data-breadcrumb="Activity Log">
+  <button aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation" class="mobile-toggle icon-button" data-action="menu">
+   <i data-icon="menu"></i>
+  </button>
+  <div class="scrim" data-action="close-menu"></div>
+  <aside aria-label="Main navigation" class="sidebar" id="sidebar">
+   <a class="brand" href="./">
+    MySuite
+    <span class="brand-dot">.</span>
+   </a>
+   <nav>
+    <a class="nav-item" href="./">
+     <i data-icon="home">
+     </i>
+     Home
+    </a>
+    <p class="nav-group">
+     Your building
+    </p>
+    <a class="nav-item" href="announcements.html">
+     <i data-icon="megaphone">
+     </i>
+     Community Updates
+    </a>
+    <a class="nav-item" href="events.html">
+     <i data-icon="calendar">
+     </i>
+     Events
+    </a>
+    <a class="nav-item" href="packages.html">
+     <i data-icon="package">
+     </i>
+     Packages
+    </a>
+    <a class="nav-item" href="contact-directory.html">
+     <i data-icon="users">
+     </i>
+     Contact directory
+    </a>
+    <p class="nav-group">
+     Home services
+    </p>
+    <a class="nav-item" href="amenities.html">
+     <i data-icon="pool">
+     </i>
+     Amenities
+    </a>
+    <a class="nav-item" href="elevator-bookings.html">
+     <i data-icon="elevator">
+     </i>
+     Book elevator
+    </a>
+    <a class="nav-item" href="maintenance.html">
+     <i data-icon="wrench">
+     </i>
+     Maintenance
+    </a>
+    <a class="nav-item" href="long-term-absence.html">
+     <i data-icon="suitcase">
+     </i>
+     Long-term absence
+    </a>
+    <p class="nav-group">
+     Records
+    </p>
+    <a class="nav-item" href="incident-report.html">
+     <i data-icon="alert">
+     </i>
+     Incident Reports
+    </a>
+    <a aria-current="page" class="nav-item active" href="daily-log.html">
+     <i data-icon="clipboard">
+     </i>
+     Activity Log
+    </a>
+
+   </nav>
+   <div class="sidebar-bottom">
+    <a class="logout" href="../">
+     <i data-icon="logout"></i>
+     Log out
+    </a>
+   </div>
+  </aside>
+  <main>
+   <div class="resident-log-layout page-shell">
+    <section class="resident-journal page-panel" aria-labelledby="activity-title">
+     <header class="resident-log-heading page-header">
+      <div>
+       <h1 id="activity-title">Activity Log</h1>
+       <p class="welcome-note">Record your activity and keep important notes close by.</p>
+      </div>
+     </header>
+     <div class="resident-log-date">
+      <button class="icon-button" type="button" data-day="-1" aria-label="Previous day"><i data-icon="left"></i></button>
+      <label><span class="sr-only">Activity date</span><input type="date" id="activity-date" required></label>
+      <button class="icon-button" type="button" data-day="1" aria-label="Next day"><i data-icon="chevron"></i></button>
+     </div>
+     <div class="resident-log-scroll">
+      <table>
+       <thead><tr><th scope="col">Time</th><th scope="col">Entry</th><th scope="col">Recorded By</th><th scope="col"><span class="sr-only">Entry options</span></th></tr></thead>
+       <tbody id="activity-rows"></tbody>
+      </table>
+      <p class="resident-log-empty page-empty" id="activity-empty">No entries for this day. Add your first entry below.</p>
+     </div>
+     <form id="activity-form" class="resident-log-composer">
+      <label><span class="sr-only">Entry time</span><input type="time" id="activity-time" required></label>
+      <label><span class="sr-only">Log entry</span><textarea id="activity-entry" placeholder="Write a log entry?" maxlength="2000" rows="1" required></textarea></label>
+      <button class="button" type="submit">Save</button>
+      <button class="button outline" type="button" id="activity-cancel" hidden>Cancel edit</button>
+     </form>
+    </section>
+    <section class="resident-notes page-panel" aria-labelledby="notes-title">
+     <header><h2 id="notes-title"><i data-icon="clipboard"></i> Important notes</h2></header>
+     <div class="resident-note-scroll">
+      <table>
+       <thead><tr><th scope="col">Note</th><th scope="col">Recorded By</th><th scope="col"><span class="sr-only">Note options</span></th></tr></thead>
+       <tbody id="note-rows"></tbody>
+      </table>
+      <p class="resident-log-empty page-empty" id="notes-empty">Keep reminders and important details here.</p>
+     </div>
+     <form id="note-form" class="resident-note-composer">
+      <label><span class="sr-only">Important note</span><textarea id="note-entry" placeholder="Write an important note?" maxlength="2000" rows="1" required></textarea></label>
+      <button class="button" type="submit">Save</button>
+      <button class="button outline" type="button" id="note-cancel" hidden>Cancel edit</button>
+     </form>
+    </section>
+    <p id="activity-status" class="resident-log-status" role="status" aria-live="polite"></p>
+   </div>
+   <footer class="page-footer">
+    <span>MySuite · Resident portal.</span>
+    <button data-action="help" type="button">Need a hand?</button>
+   </footer>
+  </main>
+  <dialog id="modal">
+   <div class="dialog-top">
+    <p class="eyebrow">MYSUITE</p>
+    <button aria-label="Close dialog" class="icon-button" data-action="close-modal" type="button">
+     <i data-icon="close"></i>
+    </button>
+   </div>
+   <h2 id="modal-title"></h2>
+   <div id="modal-body"></div>
+  </dialog>
+  <div class="toast" id="toast" role="status"></div>
+ </body>
+</html>
