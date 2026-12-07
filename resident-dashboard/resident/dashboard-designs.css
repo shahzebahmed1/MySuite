@@ -128,7 +128,7 @@ body[data-tools-hidden="true"] .sidebar-tools {
 .alt-btn-primary:hover { background: #1a6fe0; }
 .alt-list { display: grid; margin: 0; padding: 0; list-style: none; }
 .alt-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 14px; width: 100%; padding: 12px 0; border: 0; background: transparent; color: var(--home-ink); font: inherit; text-align: left; cursor: pointer; }
-.alt-list > li + li .alt-row { border-top: 1px solid var(--home-line); }
+.alt-list > li + li .alt-row { border-top: 0; }
 .alt-row:hover strong { color: #2584fb; }
 .alt-row-copy { display: grid; gap: 2px; min-width: 0; }
 .alt-row-copy strong { font-size: 14.5px; font-weight: 550; line-height: 1.35; }

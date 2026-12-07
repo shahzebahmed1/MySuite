@@ -1,0 +1,132 @@
+/* Compact skyline layout. Every override is opt-in and scoped to Home. */
+.sidebar .reference-layout-control { display:flex; align-items:center; gap:9px; margin:16px 12px 8px; padding-top:12px; border-top:1px solid var(--home-line); color:var(--home-nav-ink); font:500 12px/1.4 var(--dashboard-font-family,sans-serif); cursor:pointer; }
+.reference-layout-control input { width:15px; height:15px; margin:0; accent-color:var(--home-action); }
+.reference-layout-control input:focus-visible { outline:2px solid var(--home-action); outline-offset:3px; }
+.sidebar .reference-banner-position { display:grid; gap:8px; margin:12px; color:var(--home-nav-ink); font-size:12px; }
+.reference-banner-position label { display:flex; justify-content:space-between; gap:8px; font:inherit; }
+.reference-banner-position output { color:var(--home-muted); font-variant-numeric:tabular-nums; }
+.reference-banner-position input { width:100%; margin:0; accent-color:var(--home-action); cursor:pointer; }
+.reference-banner-position input:focus-visible { outline:2px solid var(--home-action); outline-offset:3px; }
+html:not([data-reference-layout]) .reference-banner-position { display:none; }
+
+html[data-reference-layout] #alt-dashboard .reference-dashboard { display:grid; grid-template-columns:minmax(0,1.95fr) minmax(260px,1fr); gap:14px; align-items:start; }
+html[data-reference-layout] #alt-dashboard :is(.reference-main-column,.reference-side-column) { display:grid; min-width:0; gap:12px; align-content:start; }
+html[data-reference-layout] #alt-dashboard .hero-split-pair { display:contents; }
+html[data-reference-layout] #alt-dashboard .reference-dashboard > .hero-suite-bar {
+  grid-column:1/-1; display:flex; align-items:flex-start; justify-content:space-between; gap:18px;
+  min-height:112px; height:auto; padding:12px 22px; border-radius:14px;
+  background-image:linear-gradient(90deg,#17243270 0%,#17243230 48%,#17243220 100%),var(--reference-banner-image,url('../assets/hero-bridge-panorama.png'));
+  background-position:center var(--reference-banner-y,64%); background-size:cover; background-repeat:no-repeat;
+}
+html[data-reference-layout] #alt-dashboard .reference-dashboard > .hero-suite-bar::before,
+html[data-reference-layout] #alt-dashboard .reference-dashboard > .hero-suite-bar::after { display:none; }
+html[data-reference-layout] #alt-dashboard .hero-suite-main { display:grid; align-content:space-between; gap:18px; min-width:0; }
+html[data-reference-layout] #alt-dashboard .hero-suite-head { gap:0; max-width:none; }
+html[data-reference-layout] #alt-dashboard .hero-suite-title-row { gap:8px 14px; }
+html[data-reference-layout] #alt-dashboard .hero-suite-welcome { color:#fff; font-size:clamp(22px,2.2vw,30px); font-weight:650; line-height:1.15; padding:0; border:0; background:none; border-radius:0; backdrop-filter:none; }
+html[data-reference-layout] #alt-dashboard .hero-role-badge { padding:5px 10px; background:#26374365; color:#fff; font-size:11px; border-radius:20px; }
+html[data-reference-layout] #alt-dashboard .hero-role-badge svg { color:#fff; width:13px; height:13px; }
+html[data-reference-layout] #alt-dashboard .hero-suite-stats { display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+html[data-reference-layout] #alt-dashboard .hero-suite-stat { display:flex; flex:0 1 auto; gap:9px; padding:0; border:0; background:none; border-radius:0; box-shadow:none; backdrop-filter:none; }
+html[data-reference-layout] #alt-dashboard .hero-stat-copy { display:grid; gap:1px; }
+html[data-reference-layout] #alt-dashboard .hero-stat-copy small { color:#f2f5f9; font-size:10px; }
+html[data-reference-layout] #alt-dashboard .hero-stat-copy strong { color:#fff; font-size:12px; line-height:1.3; }
+html[data-reference-layout] #alt-dashboard :is(.hero-stat-icon,.hero-stat-icon svg) { width:19px; height:19px; color:#fff; }
+html[data-reference-layout] #alt-dashboard .hero-stat-divider { height:26px; background:#ffffff55; }
+html[data-reference-layout] #alt-dashboard .hero-inline-weather { display:flex; align-items:center; flex:0 0 auto; gap:18px; margin:0; padding:0; min-width:0; }
+html[data-reference-layout] #alt-dashboard .hero-inline-weather-main { color:#fff; }
+html[data-reference-layout] #alt-dashboard .hero-inline-weather-temp { font-size:26px; color:#fff; }
+html[data-reference-layout] #alt-dashboard .hero-inline-weather-icon { width:23px; height:23px; }
+html[data-reference-layout] #alt-dashboard .hero-inline-weather-meta { padding-left:18px; border-left-color:#ffffff88; }
+html[data-reference-layout] #alt-dashboard .hero-inline-weather-city { color:#fff; font-size:12px; }
+html[data-reference-layout] #alt-dashboard .hero-inline-weather-cond { color:#f2f5f9; font-size:11px; }
+html[data-reference-layout] #alt-dashboard .hero-weather-snow { display:block; }
+
+html[data-reference-layout] #alt-dashboard .reference-dashboard :is(.alt-card,.hero-payment-card) { box-sizing:border-box; padding:12px 16px; border:1px solid color-mix(in srgb,var(--home-line) 65%,transparent); border-radius:12px; background:var(--home-surface); box-shadow:0 3px 10px #16223805; min-width:0; }
+html[data-reference-layout] #alt-dashboard .reference-dashboard .alt-head { display:flex; align-items:center; flex-wrap:wrap; min-height:0; gap:6px 10px; margin:0 0 8px; }
+html[data-reference-layout] #alt-dashboard .reference-dashboard .alt-head h2 { font-size:16px; line-height:1.25; font-weight:700; white-space:normal; }
+html[data-reference-layout] #alt-dashboard .reference-dashboard .alt-head .alt-link { font-size:11px; gap:3px; margin-left:auto; }
+html[data-reference-layout] #alt-dashboard .reference-dashboard .alt-row { min-height:0; padding:8px 0; gap:6px 10px; align-content:start; align-items:center; }
+html[data-reference-layout] #alt-dashboard .reference-dashboard .alt-list > li:first-child .alt-row { padding-top:0; }
+html[data-reference-layout] #alt-dashboard .reference-dashboard .alt-list > li:last-child .alt-row { padding-bottom:0; }
+html[data-reference-layout] #alt-dashboard .reference-dashboard .alt-row-copy { height:auto; gap:2px; grid-template-rows:auto; }
+html[data-reference-layout] #alt-dashboard .reference-dashboard .alt-row-copy > strong { font-size:13px; line-height:1.3; font-weight:650; }
+html[data-reference-layout] #alt-dashboard .reference-dashboard .alt-row-copy > span { font-size:11.5px; line-height:1.45; }
+html[data-reference-layout] #alt-dashboard .reference-dashboard .alt-row-copy em { font-size:10.5px; line-height:1.35; }
+html[data-reference-layout] #alt-dashboard .reference-dashboard .announcement-posted { font-size:10.5px; line-height:1.35; }
+html[data-reference-layout] #alt-dashboard .reference-dashboard .announcement-preview-row { align-items:start; }
+html[data-reference-layout] #alt-dashboard .reference-dashboard .announcement-preview-row .alt-row-copy > span { -webkit-line-clamp:12; margin-top:3px; }
+html[data-reference-layout] #alt-dashboard .reference-dashboard .announcement-preview-row > svg { width:14px; height:14px; }
+html[data-reference-layout] #alt-dashboard .reference-dashboard .home-pill { font-size:10px; padding:3px 8px; line-height:1.3; }
+html[data-reference-layout] #alt-dashboard .reference-dashboard .booking-date-tile { width:38px; min-height:44px; padding:6px 2px; border-radius:9px; margin:0; }
+html[data-reference-layout] #alt-dashboard .reference-dashboard .booking-date-month { font-size:8px; }
+html[data-reference-layout] #alt-dashboard .reference-dashboard .booking-date-tile strong { font-size:16px; margin:3px 0 0; }
+html[data-reference-layout] #alt-dashboard .reference-dashboard .event-row { grid-template-columns:38px minmax(0,1fr) 12px; align-items:start; }
+html[data-reference-layout] #alt-dashboard .reference-dashboard .booking-row { grid-template-columns:38px minmax(0,1fr); grid-template-areas:'date copy'; }
+html[data-reference-layout] #alt-dashboard .reference-dashboard .booking-detail-line { gap:4px 8px; }
+html[data-reference-layout] #alt-dashboard .reference-dashboard .booking-detail-line > span:first-child { font-size:11.5px; }
+html[data-reference-layout] #alt-dashboard .reference-dashboard .hero-payment-card { display:block; }
+html[data-reference-layout] #alt-dashboard .reference-dashboard .hero-payment-row { gap:10px; }
+html[data-reference-layout] #alt-dashboard .reference-dashboard .hero-payment-copy { gap:2px; }
+html[data-reference-layout] #alt-dashboard .reference-dashboard .hero-pay-amount { font-size:30px; font-weight:700; }
+html[data-reference-layout] #alt-dashboard .reference-dashboard .hero-pay-due { font-size:11px; }
+html[data-reference-layout] #alt-dashboard .reference-dashboard .alt-btn-primary { min-height:30px; padding:6px 14px; font-size:11px; }
+@media(max-width:1100px) {
+ html[data-reference-layout] #alt-dashboard .reference-dashboard { grid-template-columns:minmax(0,1.55fr) minmax(240px,1fr); }
+ html[data-reference-layout] #alt-dashboard .hero-inline-weather { gap:10px; }
+ html[data-reference-layout] #alt-dashboard .hero-inline-weather-meta { padding-left:10px; }
+ html[data-reference-layout] #alt-dashboard .hero-suite-main { gap:14px; }
+ html[data-reference-layout] #alt-dashboard .hero-suite-stats { gap:8px 12px; }
+}
+@media(max-width:950px) {
+ html[data-reference-layout] #alt-dashboard .reference-dashboard { grid-template-columns:minmax(0,1fr); }
+ html[data-reference-layout] #alt-dashboard .reference-side-column { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ html[data-reference-layout] #alt-dashboard .reference-side-column > .hero-payment-card { grid-column:1/-1; }
+ html[data-reference-layout] #alt-dashboard .hero-inline-weather-meta { display:none; }
+}
+@media(max-width:560px) {
+ html[data-reference-layout] #alt-dashboard .reference-dashboard > .hero-suite-bar { flex-wrap:wrap; padding:18px; min-height:170px; gap:14px; background-position:58% var(--reference-banner-y,64%); }
+ html[data-reference-layout] #alt-dashboard .hero-suite-main { width:100%; }
+ html[data-reference-layout] #alt-dashboard .hero-suite-welcome { font-size:24px; }
+ html[data-reference-layout] #alt-dashboard .hero-suite-stats { gap:10px 14px; }
+ html[data-reference-layout] #alt-dashboard .hero-stat-divider { display:none; }
+ html[data-reference-layout] #alt-dashboard .hero-inline-weather { margin-left:auto; }
+ html[data-reference-layout] #alt-dashboard .hero-inline-weather-meta { display:grid; }
+ html[data-reference-layout] #alt-dashboard .reference-side-column { grid-template-columns:minmax(0,1fr); }
+}
+
+/* In compact mode, booking status aligns beside the title and time block. */
+html[data-reference-layout] #alt-dashboard .reference-dashboard .booking-row .alt-row-copy { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:2px 8px; align-items:center; }
+html[data-reference-layout] #alt-dashboard .reference-dashboard .booking-row .alt-row-copy > strong { grid-column:1; grid-row:1; }
+html[data-reference-layout] #alt-dashboard .reference-dashboard .booking-detail-line { display:contents; }
+html[data-reference-layout] #alt-dashboard .reference-dashboard .booking-detail-line > span:first-child { grid-column:1; grid-row:2; }
+html[data-reference-layout] #alt-dashboard .reference-dashboard .booking-detail-line .home-pill { grid-column:2; grid-row:1/3; align-self:center; }
+
+/* Keep the announcement hierarchy legible in the compact layout too. */
+html[data-reference-layout] #alt-dashboard .reference-dashboard .community-updates-card .alt-head h2 { font-size:18px; font-weight:750; }
+html[data-reference-layout] #alt-dashboard .reference-dashboard .community-updates-card .announcement-preview-row .alt-row-copy > strong { font-size:14px; font-weight:600; }
+html[data-reference-layout] #alt-dashboard .reference-dashboard .community-updates-card .announcement-posted { color:var(--notice-date); font-size:12.5px; line-height:1.45; font-weight:500; }
+html[data-reference-layout] #alt-dashboard .reference-dashboard .community-updates-card .announcement-preview-row .alt-row-copy > span { margin-top:10px; color:var(--notice-body); font-size:12.5px; line-height:1.55; }
+
+html[data-reference-layout] #alt-dashboard .reference-dashboard .community-updates-card .announcement-preview-row .alt-row-copy > span { margin-top:5px; }
+html[data-reference-layout] #alt-dashboard .reference-dashboard .community-updates-card .announcement-posted { margin-top:0; margin-bottom:0; }
+
+/* Card heading underline experiments in both layouts. */
+.sidebar .community-title-control { display:grid; gap:7px; margin:16px 12px 12px; color:var(--home-nav-ink); font-size:12px; }
+.community-title-control label { margin:0; font:500 12px/1.4 var(--dashboard-font-family,sans-serif); }
+.community-title-control select { box-sizing:border-box; width:100%; min-width:0; padding:8px 9px; border:1px solid var(--home-line); border-radius:8px; background:var(--home-surface); color:var(--home-ink); font:inherit; }
+.community-title-control select:focus-visible { outline:2px solid var(--home-action); outline-offset:3px; }
+html[data-community-underline="full"] #alt-dashboard :is(.alt-card,.hero-payment-card) > .alt-head { padding-bottom:4px; margin-bottom:12px; border-bottom:1px solid var(--home-line); }
+html[data-community-underline="blue"] #alt-dashboard :is(.alt-card,.hero-payment-card) > .alt-head { margin-bottom:16px; }
+html[data-community-underline="blue"] #alt-dashboard :is(.alt-card,.hero-payment-card) > .alt-head h2 { position:relative; }
+html[data-community-underline="blue"] #alt-dashboard :is(.alt-card,.hero-payment-card) > .alt-head h2::after { content:""; position:absolute; bottom:-7px; left:0; width:36px; height:2px; border-radius:2px; background:var(--home-action); }
+html[data-community-underline="gray"] #alt-dashboard :is(.alt-card,.hero-payment-card) > .alt-head { margin-bottom:16px; }
+html[data-community-underline="gray"] #alt-dashboard :is(.alt-card,.hero-payment-card) > .alt-head h2 { text-decoration-line:underline; text-decoration-color:var(--home-line); text-decoration-thickness:1px; text-underline-offset:7px; text-decoration-skip-ink:none; }
+.sidebar .reference-banner-image { display:grid; gap:7px; margin:12px; color:var(--home-nav-ink); font-size:12px; }
+.reference-banner-image label { margin:0; font:500 12px/1.4 var(--dashboard-font-family,sans-serif); }
+.reference-banner-image select { box-sizing:border-box; width:100%; min-width:0; padding:8px 9px; border:1px solid var(--home-line); border-radius:8px; background:var(--home-surface); color:var(--home-ink); font:inherit; }
+.reference-banner-image select:focus-visible { outline:2px solid var(--home-action); outline-offset:3px; }
+html:not([data-reference-layout]) .reference-banner-image { display:none; }
+
+html[data-reference-layout] #alt-dashboard .hero-weather-snow .snow-flake { color:#fff; }
+@media(prefers-reduced-motion:reduce) { html[data-reference-layout] #alt-dashboard .snow-flake, html[data-reference-layout] #alt-dashboard .hero-inline-weather-icon :is(.snow-cloud,.snow-dot) { animation:none; } }

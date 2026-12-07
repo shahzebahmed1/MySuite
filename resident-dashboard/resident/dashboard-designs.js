@@ -94,18 +94,38 @@
     return { updates, events, nextPayment, bookings, requests, violations, suite, fobs, parking, storage };
   }
 
+  function announcementPostedLabel(value, now = new Date()) {
+    const raw=String(value || '');
+    const date=new Date(/^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw+'T12:00:00' : raw);
+    if(Number.isNaN(date.getTime())) return '';
+    const options={timeZone:'America/Edmonton',year:'numeric',month:'numeric',day:'numeric'};
+    const calendarDay = input => {
+      const parts=new Intl.DateTimeFormat('en-US',options).formatToParts(input);
+      const part=type=>Number(parts.find(p=>p.type===type).value);
+      return Date.UTC(part('year'),part('month')-1,part('day'));
+    };
+    const age=Math.round((calendarDay(now)-calendarDay(date))/86400000);
+    if(age===0) return 'Today';
+    if(age===1) return 'Yesterday';
+    if(age>1 && age<7) return `${age} days ago`;
+    return date.toLocaleDateString('en-US',{timeZone:'America/Edmonton',month:'short',day:'numeric',year:'numeric'});
+  }
+
   function renderNoticeRow(item, featured = false) {
     const isEvent = item.type === 'event';
+    const postedDate = new Date(item.postedAt);
+    const postedLabel = !isEvent ? announcementPostedLabel(item.postedAt) : '';
+    const fullPostedDate = postedLabel ? postedDate.toLocaleDateString('en-US', {timeZone:'America/Edmonton',month:'long',day:'numeric',year:'numeric'}) : '';
     const meta = isEvent && item.eventWhen
-      ? item.eventWhen
+      ? eventPreviewWhen(item)
       : [item.category, typeof homeBriefAge === 'function' ? homeBriefAge(item.postedAt) : ''].filter(Boolean).join(' · ');
     return `<li>
-      <button class="alt-row${isEvent ? ' event-row' : ''}" type="button" data-announcement="${esc(item.id)}">
+      <button class="alt-row${isEvent ? ' event-row' : ' announcement-preview-row'}" type="button" data-announcement="${esc(item.id)}">
         ${isEvent ? renderEventDate(item) : ''}
         <span class="alt-row-copy">
           <strong>${esc(item.title)}</strong>
           <span>${esc(featured === true ? item.cardPreview || item.cardBody || item.summary || item.body || '' : item.summary || item.body || '')}</span>
-          <em>${esc(meta)}</em>
+          
         </span>
         <i data-icon="chevron"></i>
       </button>
@@ -170,53 +190,67 @@
     return `<span class="booking-date-tile" role="img" aria-label="${esc(parts.label)}">
       <span class="booking-date-month" aria-hidden="true">${esc(parts.month)}</span>
       <strong aria-hidden="true">${esc(parts.day)}</strong>
-      <small aria-hidden="true">${esc(parts.year)}</small>
     </span>`;
   }
 
   function renderBookingDate(row) { return renderDateTile(bookingDateParts(row)); }
   function renderEventDate(item) { return renderDateTile(eventDateParts(item)); }
 
+  function previewDate(value) {
+    const raw=String(value || '').trim();
+    const date=new Date(/^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw+'T12:00:00' : raw);
+    return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric' });
+  }
+
+  function eventPreviewWhen(item) {
+    const when=String(item.eventWhen || previewDate(item.eventDate || item.date));
+    return when.replace(/,?\s*\b(?:19|20)\d{2}\b/g, '').replace(/\b(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b/g, day => day.slice(0,3)).trim();
+  }
+
   function renderBookingRow(entry) {
     const row = entry?.row || entry;
     const status = entry?.status || { label: 'Upcoming', pill: 'pending-badge' };
-    const when = typeof formatScheduleWhen === 'function' ? formatScheduleWhen(row) : (row.date || '');
-    const endLabel = entry?.end && typeof formatBookingClock === 'function' ? ` · Ends at ${formatBookingClock(entry.end)}` : '';
+    const dateLabel=previewDate(row.date);
+    let startLabel=entry?.start && typeof formatBookingClock === 'function' ? formatBookingClock(entry.start) : row.time || '';
+    const endLabel=entry?.end && typeof formatBookingClock === 'function' ? formatBookingClock(entry.end) : '';
+    const startPeriod=startLabel.match(/(AM|PM)$/i)?.[1];
+    const endPeriod=endLabel.match(/(AM|PM)$/i)?.[1];
+    if(startPeriod && endPeriod && startPeriod.toUpperCase()===endPeriod.toUpperCase()) startLabel=startLabel.replace(/\s*(AM|PM)$/i,'');
+    const timeLabel=[startLabel,endLabel].filter(Boolean).join('\u2013').replace(/:00\b/g,'');
     const pillClass = status.pill === 'active-badge' ? 'is-done' : status.pill === 'soon-badge' ? 'is-needs' : 'is-progress';
     return `<li>
-      <a class="alt-row booking-row" href="amenities.html#mine">
+      <a class="alt-row booking-row" href="amenities.html#mine" aria-label="${esc([row.amenity || 'Booking',dateLabel,timeLabel,status.label].filter(Boolean).join(', '))}">
         ${renderBookingDate(row)}
         <span class="alt-row-copy">
           <strong>${esc(row.amenity || 'Booking')}</strong>
-          <span>${esc(when + endLabel)}</span>
+          <span class="booking-detail-line"><span>${esc(timeLabel)}</span><span class="home-pill ${pillClass}">${esc(status.label)}</span></span>
         </span>
-        <span class="home-pill ${pillClass}">${esc(status.label)}</span>
       </a>
     </li>`;
   }
 
   /* Option 2: Suite Hero + 2x2 Grid */
-  function renderOption2(d) {
+  function renderOption2(d, reference = false) {
     const payLabel = d.nextPayment ? formatMoney(d.nextPayment.amountCents) : '$0.00';
     const paySub = d.nextPayment ? `Due ${shortDate(d.nextPayment.dueDate)}` : 'Paid in full';
     const resident = typeof getCurrentResident === 'function' ? getCurrentResident() : null;
     const firstName = (resident?.name || 'Maria').split(/\s+/)[0];
     const isSplitShop = document.body.dataset.shopPlacement === 'split';
-    const isFullHero = document.body.dataset.heroWidth === 'full';
+    const isFullHero = !reference && document.body.dataset.heroWidth === 'full';
     const updatesCard = `
-        <section class="alt-card">
+        <section class="alt-card community-updates-card">
           <div class="alt-head"><h2>Community Updates</h2><a class="alt-link" href="announcements.html">View All <i data-icon="chevron"></i></a></div>
           <ul class="alt-list">${d.updates.slice(0, 1).map(item => renderNoticeRow(item, true)).join('') || '<li class="alt-empty">No updates right now.</li>'}</ul>
         </section>`;
     const eventsAndBookings = `
         <div class="hero-split-pair">
-          <section class="alt-card">
-            <div class="alt-head"><h2>Upcoming Events</h2><a class="alt-link" href="events.html">View Calendar <i data-icon="chevron"></i></a></div>
-            <ul class="alt-list">${d.events.slice(0, 2).map(renderNoticeRow).join('') || '<li class="alt-empty">No upcoming events.</li>'}</ul>
-          </section>
-          <section class="alt-card">
+          <section class="alt-card home-schedule-preview">
             <div class="alt-head"><h2>My Bookings</h2><a class="alt-link" href="amenities.html">Create Booking <i data-icon="chevron"></i></a></div>
             <ul class="alt-list">${d.bookings.slice(0, 2).map(renderBookingRow).join('') || '<li class="alt-empty">No upcoming bookings.</li>'}</ul>
+          </section>
+          <section class="alt-card home-schedule-preview">
+            <div class="alt-head"><h2>Upcoming Events</h2><a class="alt-link" href="events.html">View Calendar <i data-icon="chevron"></i></a></div>
+            <ul class="alt-list">${d.events.slice(0, 2).map(renderNoticeRow).join('') || '<li class="alt-empty">No upcoming events.</li>'}</ul>
           </section>
         </div>`;
     const requestsCard = `
@@ -344,6 +378,14 @@
             <a class="alt-btn-primary" href="payments.html">Make Payment</a>
           </div>
         </section>`;
+
+    if (reference) {
+      return `<div class="reference-dashboard">
+        ${suiteBar}
+        <div class="reference-main-column">${updatesCard}${requestsCard}${violationsCard}</div>
+        <div class="reference-side-column">${paymentCard}${eventsAndBookings}</div>
+      </div>`;
+    }
 
     if (isFullHero) {
       return `
@@ -575,10 +617,11 @@
     const d = getDashboardData();
     briefSection.hidden = true;
     altContainer.hidden = false;
-    altContainer.innerHTML = renderOption2(d);
+    altContainer.innerHTML = renderOption2(d, document.documentElement.hasAttribute('data-reference-layout'));
     if (typeof renderIcons === 'function') renderIcons(altContainer);
   }
 
   window.addEventListener('DOMContentLoaded', renderPermanentDashboard);
+  window.addEventListener('resident-dashboard-layout-change', renderPermanentDashboard);
   if (document.readyState !== 'loading') renderPermanentDashboard();
 })();
