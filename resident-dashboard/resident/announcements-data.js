@@ -246,7 +246,18 @@ function announcementBodyHtml(item) {
   return item.paragraphs.map(paragraph => `<p>${escapeAnnouncementHtml(paragraph)}</p>`).join('') + list + closing + signature;
 }
 
-function announcementDetailHtml(item) {
+function announcementDetailHtml(item, options = {}) {
+  if (options.readable) {
+    const date = new Date(item.postedAt);
+    const validDate = item.postedAt && !Number.isNaN(date.getTime());
+    const posted = validDate ? date.toLocaleString('en-US', {timeZone:'America/Edmonton', month:'long', day:'numeric', year:'numeric', hour:'numeric', minute:'2-digit'}) : '';
+    const category = item.category ? `<span class="announcement-category">${escapeAnnouncementHtml(item.category)}</span>` : '';
+    const details = [
+      posted ? `<div><dt>Posted</dt><dd><time datetime="${escapeAnnouncementHtml(date.toISOString())}">${escapeAnnouncementHtml(posted)}</time></dd></div>` : '',
+      item.postedBy ? `<div><dt>From</dt><dd>${escapeAnnouncementHtml(item.postedBy)}</dd></div>` : ''
+    ].filter(Boolean).join('');
+    return `<div class="announcement-detail-meta">${category}${details ? `<dl>${details}</dl>` : ''}</div><div class="announcement-message">${announcementBodyHtml(item)}</div>`;
+  }
   const when = formatAnnouncementWhen(item.postedAt);
   const meta = [item.category, when, item.postedBy].filter(Boolean).join(' · ');
   return `<div class="dialog-info">${escapeAnnouncementHtml(meta)}</div><div class="announcement-message">${announcementBodyHtml(item)}</div>`;

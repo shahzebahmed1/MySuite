@@ -309,8 +309,8 @@ document.addEventListener('click', event => {
     const item = findAnnouncementById(ann.dataset.announcement);
     if (item) {
       const href = item.type === 'event' ? 'events.html' : 'announcements.html';
-      const label = item.type === 'event' ? 'View events' : 'View all';
-      openModal(item.title, `${announcementDetailHtml(item)}<p><a class="button compact" href="${href}">${label}</a></p>`);
+      const label = item.type === 'event' ? 'View Calendar' : 'View All Updates';
+      openModal(item.title, `${announcementDetailHtml(item, {readable:true})}<footer class="announcement-dialog-footer"><a class="button outline compact" href="${href}">${label}</a></footer>`);
     }
     return;
   }

@@ -162,9 +162,7 @@
         <span class="alt-row-copy">
           <strong>${esc(item.category || 'Violation')}</strong>
           <span>${esc(item.summary || '')}</span>
-          <em>${esc(meta)}</em>
         </span>
-        <span class="home-pill is-${esc(state.tone)}">${esc(state.label)}</span>
       </button>
     </li>`;
   }

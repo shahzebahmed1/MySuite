@@ -1,13 +1,4 @@
 /* Compact skyline layout. Every override is opt-in and scoped to Home. */
-.sidebar .reference-layout-control { display:flex; align-items:center; gap:9px; margin:16px 12px 8px; padding-top:12px; border-top:1px solid var(--home-line); color:var(--home-nav-ink); font:500 12px/1.4 var(--dashboard-font-family,sans-serif); cursor:pointer; }
-.reference-layout-control input { width:15px; height:15px; margin:0; accent-color:var(--home-action); }
-.reference-layout-control input:focus-visible { outline:2px solid var(--home-action); outline-offset:3px; }
-.sidebar .reference-banner-position { display:grid; gap:8px; margin:12px; color:var(--home-nav-ink); font-size:12px; }
-.reference-banner-position label { display:flex; justify-content:space-between; gap:8px; font:inherit; }
-.reference-banner-position output { color:var(--home-muted); font-variant-numeric:tabular-nums; }
-.reference-banner-position input { width:100%; margin:0; accent-color:var(--home-action); cursor:pointer; }
-.reference-banner-position input:focus-visible { outline:2px solid var(--home-action); outline-offset:3px; }
-html:not([data-reference-layout]) .reference-banner-position { display:none; }
 
 html[data-reference-layout] #alt-dashboard .reference-dashboard { display:grid; grid-template-columns:minmax(0,1.95fr) minmax(260px,1fr); gap:14px; align-items:start; }
 html[data-reference-layout] #alt-dashboard :is(.reference-main-column,.reference-side-column) { display:grid; min-width:0; gap:12px; align-content:start; }
@@ -15,8 +6,8 @@ html[data-reference-layout] #alt-dashboard .hero-split-pair { display:contents; 
 html[data-reference-layout] #alt-dashboard .reference-dashboard > .hero-suite-bar {
   grid-column:1/-1; display:flex; align-items:flex-start; justify-content:space-between; gap:18px;
   min-height:112px; height:auto; padding:12px 22px; border-radius:14px;
-  background-image:linear-gradient(90deg,#17243270 0%,#17243230 48%,#17243220 100%),var(--reference-banner-image,url('../assets/hero-bridge-panorama.png'));
-  background-position:center var(--reference-banner-y,64%); background-size:cover; background-repeat:no-repeat;
+  background-image:linear-gradient(90deg,#17243270 0%,#17243230 48%,#17243220 100%),var(--reference-banner-image,url('../assets/hero-condo-courtyard.png'));
+  background-position:center var(--reference-banner-y,67%); background-size:cover; background-repeat:no-repeat;
 }
 html[data-reference-layout] #alt-dashboard .reference-dashboard > .hero-suite-bar::before,
 html[data-reference-layout] #alt-dashboard .reference-dashboard > .hero-suite-bar::after { display:none; }
@@ -85,7 +76,7 @@ html[data-reference-layout] #alt-dashboard .reference-dashboard .alt-btn-primary
  html[data-reference-layout] #alt-dashboard .hero-inline-weather-meta { display:none; }
 }
 @media(max-width:560px) {
- html[data-reference-layout] #alt-dashboard .reference-dashboard > .hero-suite-bar { flex-wrap:wrap; padding:18px; min-height:170px; gap:14px; background-position:58% var(--reference-banner-y,64%); }
+ html[data-reference-layout] #alt-dashboard .reference-dashboard > .hero-suite-bar { flex-wrap:wrap; padding:18px; min-height:170px; gap:14px; background-position:58% var(--reference-banner-y,67%); }
  html[data-reference-layout] #alt-dashboard .hero-suite-main { width:100%; }
  html[data-reference-layout] #alt-dashboard .hero-suite-welcome { font-size:24px; }
  html[data-reference-layout] #alt-dashboard .hero-suite-stats { gap:10px 14px; }
@@ -111,22 +102,8 @@ html[data-reference-layout] #alt-dashboard .reference-dashboard .community-updat
 html[data-reference-layout] #alt-dashboard .reference-dashboard .community-updates-card .announcement-preview-row .alt-row-copy > span { margin-top:5px; }
 html[data-reference-layout] #alt-dashboard .reference-dashboard .community-updates-card .announcement-posted { margin-top:0; margin-bottom:0; }
 
-/* Card heading underline experiments in both layouts. */
-.sidebar .community-title-control { display:grid; gap:7px; margin:16px 12px 12px; color:var(--home-nav-ink); font-size:12px; }
-.community-title-control label { margin:0; font:500 12px/1.4 var(--dashboard-font-family,sans-serif); }
-.community-title-control select { box-sizing:border-box; width:100%; min-width:0; padding:8px 9px; border:1px solid var(--home-line); border-radius:8px; background:var(--home-surface); color:var(--home-ink); font:inherit; }
-.community-title-control select:focus-visible { outline:2px solid var(--home-action); outline-offset:3px; }
+/* Permanent full-width card heading hairlines. */
 html[data-community-underline="full"] #alt-dashboard :is(.alt-card,.hero-payment-card) > .alt-head { padding-bottom:4px; margin-bottom:12px; border-bottom:1px solid var(--home-line); }
-html[data-community-underline="blue"] #alt-dashboard :is(.alt-card,.hero-payment-card) > .alt-head { margin-bottom:16px; }
-html[data-community-underline="blue"] #alt-dashboard :is(.alt-card,.hero-payment-card) > .alt-head h2 { position:relative; }
-html[data-community-underline="blue"] #alt-dashboard :is(.alt-card,.hero-payment-card) > .alt-head h2::after { content:""; position:absolute; bottom:-7px; left:0; width:36px; height:2px; border-radius:2px; background:var(--home-action); }
-html[data-community-underline="gray"] #alt-dashboard :is(.alt-card,.hero-payment-card) > .alt-head { margin-bottom:16px; }
-html[data-community-underline="gray"] #alt-dashboard :is(.alt-card,.hero-payment-card) > .alt-head h2 { text-decoration-line:underline; text-decoration-color:var(--home-line); text-decoration-thickness:1px; text-underline-offset:7px; text-decoration-skip-ink:none; }
-.sidebar .reference-banner-image { display:grid; gap:7px; margin:12px; color:var(--home-nav-ink); font-size:12px; }
-.reference-banner-image label { margin:0; font:500 12px/1.4 var(--dashboard-font-family,sans-serif); }
-.reference-banner-image select { box-sizing:border-box; width:100%; min-width:0; padding:8px 9px; border:1px solid var(--home-line); border-radius:8px; background:var(--home-surface); color:var(--home-ink); font:inherit; }
-.reference-banner-image select:focus-visible { outline:2px solid var(--home-action); outline-offset:3px; }
-html:not([data-reference-layout]) .reference-banner-image { display:none; }
 
 html[data-reference-layout] #alt-dashboard .hero-weather-snow .snow-flake { color:#fff; }
 @media(prefers-reduced-motion:reduce) { html[data-reference-layout] #alt-dashboard .snow-flake, html[data-reference-layout] #alt-dashboard .hero-inline-weather-icon :is(.snow-cloud,.snow-dot) { animation:none; } }
