@@ -112,7 +112,6 @@ body[data-hero-text="white"] .hero-stat-divider { height:24px; }
 }
 
 #alt-dashboard .booking-date-tile {
-  grid-area:date;
   display:grid;
   justify-items:center;
   align-content:center;
@@ -124,6 +123,8 @@ body[data-hero-text="white"] .hero-stat-divider { height:24px; }
   color:var(--home-ink);
   line-height:1;
 }
+
+#alt-dashboard .booking-row .booking-date-tile { grid-area:date; }
 
 #alt-dashboard .booking-row .alt-row-copy {
   grid-area:copy;
@@ -171,4 +172,9 @@ html[data-home-mode="dark"] #alt-dashboard .booking-date-month {
 #alt-dashboard .event-row {
   grid-template-columns:36px minmax(0,1fr) auto;
   gap:8px;
+}
+
+#alt-dashboard .event-row .booking-date-tile {
+  align-self:start;
+  margin-top:2px;
 }
