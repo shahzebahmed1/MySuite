@@ -75,6 +75,12 @@
   }
 
   function renderTable() {
+    if (document.querySelector('#dir-browser')) {
+      document.dispatchEvent(new CustomEvent('directory:rendered', {
+        detail: { rows: currentRows(), tab: activeTab, showActions: showContractorActions() }
+      }));
+      return;
+    }
     const tbody = document.querySelector('#dir-tbody');
     const empty = document.querySelector('#dir-empty');
     const nameHead = document.querySelector('#dir-col-name');
@@ -296,6 +302,17 @@
       </li>`;
     }).join('')}</ul>`;
   }
+
+  document.addEventListener('directory:documents', event => {
+    const { contractorId, container } = event.detail;
+    if (!container || !canViewContractorDetails) return;
+    const contractor = getContractorById(contractorId);
+    const docs = getContractorDocuments(contractor);
+    container.innerHTML = docs.length
+      ? renderContractorDocuments(docs)
+      : '<p class="dir-detail-empty">No documents have been shared.</p>';
+    renderIcons(container);
+  });
 
   function renderContractorModalLoading() {
     const body = document.querySelector('#contractor-modal-body');
@@ -658,7 +675,7 @@
 
     const viewDoc = event.target.closest('[data-action="view-contractor-doc"]');
     if (viewDoc) {
-      const contractorId = document.querySelector('#contractor-modal-body')?.dataset.contractorId;
+      const contractorId = viewDoc.closest('[data-contractor-id]')?.dataset.contractorId || document.querySelector('#contractor-modal-body')?.dataset.contractorId;
       const contractor = getContractorById(contractorId);
       const doc = getContractorDocuments(contractor).find(d => d.id === viewDoc.dataset.docId);
       if (doc) viewContractorDocument(doc);
@@ -668,7 +685,7 @@
 
     const downloadDoc = event.target.closest('[data-action="download-contractor-doc"]');
     if (downloadDoc) {
-      const contractorId = document.querySelector('#contractor-modal-body')?.dataset.contractorId;
+      const contractorId = downloadDoc.closest('[data-contractor-id]')?.dataset.contractorId || document.querySelector('#contractor-modal-body')?.dataset.contractorId;
       const contractor = getContractorById(contractorId);
       const doc = getContractorDocuments(contractor).find(d => d.id === downloadDoc.dataset.docId);
       if (doc) downloadContractorDocument(doc);

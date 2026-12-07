@@ -2,7 +2,7 @@
    Requires: icons.js, utils.js, mockdata.js, announcements-data.js */
 
 const EVENT_CHIP_COLORS = ['is-blue', 'is-rose', 'is-teal', 'is-amber'];
-const WEEKDAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const WEEKDAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 function isBuildingEvent(item) {
   return item?.type === 'event';
@@ -67,8 +67,7 @@ function eventDayKey(isoOrDate) {
 function startOfWeek(date) {
   const d = new Date(date);
   d.setHours(12, 0, 0, 0);
-  const offset = (d.getDay() + 6) % 7;
-  d.setDate(d.getDate() - offset);
+  d.setDate(d.getDate() - d.getDay());
   return d;
 }
 
@@ -118,10 +117,32 @@ calendarCursor.setHours(12, 0, 0, 0);
 let eventsMode = 'calendar'; /* calendar | list */
 let calendarRange = 'month'; /* month | week | day */
 
+function rangeBounds() {
+  if (calendarRange === 'week') {
+    const start = startOfWeek(calendarCursor);
+    start.setHours(0, 0, 0, 0);
+    const end = addDays(start, 7);
+    return { start, end };
+  }
+  if (calendarRange === 'day') {
+    const start = new Date(calendarCursor);
+    start.setHours(0, 0, 0, 0);
+    const end = addDays(start, 1);
+    return { start, end };
+  }
+  const start = new Date(calendarCursor.getFullYear(), calendarCursor.getMonth(), 1);
+  const end = new Date(calendarCursor.getFullYear(), calendarCursor.getMonth() + 1, 1);
+  return { start, end };
+}
+
 function upcomingEvents() {
-  const start = new Date();
-  start.setHours(0, 0, 0, 0);
-  return sortEventsSoonestFirst(getBuildingEvents().filter(item => new Date(item.eventDate) >= start));
+  const { start, end } = rangeBounds();
+  return sortEventsSoonestFirst(
+    getBuildingEvents().filter(item => {
+      const when = new Date(item.eventDate);
+      return when >= start && when < end;
+    })
+  );
 }
 
 function eventsOnDay(key) {
@@ -145,7 +166,7 @@ function renderDayCell(date, { maxChips = 3, showWeekday = false } = {}) {
   const chips = visible.map(item => renderEventChip(item)).join('');
   const more = overflow > 0 ? `<span class="events-cal-more">+${overflow} more</span>` : '';
   const weekday = showWeekday
-    ? `<span class="events-cal-weekday">${WEEKDAY_LABELS[(date.getDay() + 6) % 7]}</span>`
+    ? `<span class="events-cal-weekday">${WEEKDAY_LABELS[date.getDay()]}</span>`
     : '';
 
   return `<div class="${classes.join(' ')}" data-day="${key}">
@@ -206,7 +227,7 @@ function renderMonthView(grid, weekdays) {
   const year = calendarCursor.getFullYear();
   const month = calendarCursor.getMonth();
   const first = new Date(year, month, 1, 12);
-  const startPad = (first.getDay() + 6) % 7;
+  const startPad = first.getDay();
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   const totalCells = Math.ceil((startPad + daysInMonth) / 7) * 7;
   const cells = [];
@@ -259,12 +280,60 @@ function refreshUpcoming() {
   const items = upcomingEvents();
   if (!items.length) {
     listEl.innerHTML = '';
-    if (emptyEl) emptyEl.hidden = false;
+    if (emptyEl) {
+      emptyEl.textContent = calendarRange === 'day'
+        ? 'No events on this day.'
+        : calendarRange === 'week'
+          ? 'No events in this week.'
+          : 'No events in this month.';
+      emptyEl.hidden = false;
+    }
     return;
   }
   if (emptyEl) emptyEl.hidden = true;
   listEl.innerHTML = items.map(renderEventRow).join('');
   renderIcons(listEl);
+}
+
+/* "Coming up" side panel: the next events from now, independent of the calendar range. */
+function comingUpWhen(date) {
+  const startOfDay = value => { const d = new Date(value); d.setHours(0, 0, 0, 0); return d; };
+  const days = Math.round((startOfDay(date) - startOfDay(new Date())) / 86400000);
+  const time = formatClock(date);
+  let day;
+  if (days === 0) day = 'Today';
+  else if (days === 1) day = 'Tomorrow';
+  else if (days > 1 && days < 7) day = date.toLocaleDateString('en-CA', { weekday: 'long' });
+  else day = date.toLocaleDateString('en-CA', { month: 'short', day: 'numeric' });
+  return [day, time].filter(Boolean).join(' · ');
+}
+
+function renderComingUp() {
+  const list = document.querySelector('#events-coming-list');
+  if (!list) return;
+  const now = new Date();
+  const startToday = new Date(now);
+  startToday.setHours(0, 0, 0, 0);
+  const items = sortEventsSoonestFirst(
+    getBuildingEvents().filter(item => new Date(item.eventDate) >= startToday)
+  ).slice(0, 5);
+  if (!items.length) {
+    list.innerHTML = '<li class="events-coming-empty">No upcoming events right now.</li>';
+    return;
+  }
+  list.innerHTML = items.map(item => {
+    const date = new Date(item.eventDate);
+    const month = date.toLocaleDateString('en-US', { month: 'short' }).toUpperCase();
+    return `<li>
+      <button type="button" class="events-coming-item" data-event="${escapeAnnouncementHtml(item.id)}">
+        <span class="events-coming-date" aria-hidden="true"><span>${month}</span><strong>${date.getDate()}</strong></span>
+        <span class="events-coming-copy">
+          <strong>${escapeAnnouncementHtml(item.title)}</strong>
+          <small>${escapeAnnouncementHtml(comingUpWhen(date))}</small>
+        </span>
+      </button>
+    </li>`;
+  }).join('');
 }
 
 function syncUrl() {
@@ -277,33 +346,36 @@ function syncUrl() {
 }
 
 function renderEventsPage() {
+  renderComingUp();
   const grid = document.querySelector('#events-calendar-grid');
   const weekdays = document.querySelector('#events-cal-weekdays');
   const calendarPanel = document.querySelector('#events-calendar-panel');
   const listPanel = document.querySelector('#events-list-panel');
-  const toolbar = document.querySelector('#events-cal-toolbar');
+  const heading = document.querySelector('#events-cal-nav');
+  const rangeSwitch = document.querySelector('#events-range-switch');
 
   syncModeButtons();
   syncRangeButtons();
 
+  updateLabel();
+  if (heading) heading.hidden = false;
+  if (rangeSwitch) rangeSwitch.hidden = false;
+  renderIcons(document.querySelector('#events-cal-nav'));
+
   if (eventsMode === 'list') {
-    if (toolbar) toolbar.hidden = true;
     if (calendarPanel) calendarPanel.hidden = true;
     if (listPanel) listPanel.hidden = false;
     refreshUpcoming();
     return;
   }
 
-  if (toolbar) toolbar.hidden = false;
   if (calendarPanel) calendarPanel.hidden = false;
   if (listPanel) listPanel.hidden = true;
   if (!grid) return;
 
-  updateLabel();
   if (calendarRange === 'week') renderWeekView(grid, weekdays);
   else if (calendarRange === 'day') renderDayView(grid, weekdays);
   else renderMonthView(grid, weekdays);
-  renderIcons(document.querySelector('#events-cal-nav'));
 }
 
 function selectEventsMode(mode) {

@@ -8,9 +8,9 @@ body.sidebar-merge {
  color:var(--home-ink); background:var(--resident-canvas,#fafafa);
  font-family:var(--dashboard-font-family,'Red Hat Display',sans-serif);
 }
-body.sidebar-merge main { margin-left:calc(var(--sidebar-shape-width,250px) * 1.05 + 12px); padding:18px 24px 24px; max-width:none; min-width:0; min-height:100dvh; background:var(--resident-canvas,#fafafa); }
+body.sidebar-merge main { margin-left:244px; padding:18px 24px 24px; max-width:none; min-width:0; min-height:100dvh; background:var(--resident-canvas,#fafafa); }
 body.sidebar-merge .sidebar {
- left:12px; top:8px; bottom:16px; height:calc(100dvh - 24px); width:calc(var(--sidebar-shape-width,250px) * 1.05);
+ left:12px; top:8px; bottom:16px; height:calc(100dvh - 24px); width:232px;
  padding:0 16px 16px; border:0; border-radius:24px; box-shadow:none; background:var(--resident-canvas,#fafafa); color:var(--home-nav-ink); font-family:inherit;
 }
 body.sidebar-merge .sidebar > nav { flex:1; min-height:0; overflow-y:auto; scrollbar-width:none; }
@@ -18,6 +18,8 @@ body.sidebar-merge .sidebar > nav::-webkit-scrollbar { display:none; }
 body.sidebar-merge .sidebar .nav-item { display:flex; align-items:center; gap:10px; margin:0; padding:7px 16px; border:0; border-radius:12px; color:var(--home-nav-ink); font-size:15px; line-height:22px; font-weight:400; box-shadow:none; }
 body.sidebar-merge .sidebar .nav-item svg { width:1em; height:1em; stroke-width:1.5; color:inherit; }
 body.sidebar-merge .sidebar .nav-item.active { color:var(--home-nav-active); background:transparent; font-weight:700; }
+body.sidebar-merge .sidebar .nav-item.active svg,
+body.sidebar-merge .sidebar .nav-item[aria-current="page"] svg { stroke-width:2.25; }
 body.sidebar-merge .sidebar .nav-item:not(.active):hover { background:var(--home-hover); color:var(--home-ink); }
 body.sidebar-merge .sidebar .nav-divider { margin:10px 12px; background:var(--home-line); }
 body.sidebar-merge .sidebar-bottom { border:0; padding-top:12px; color:var(--home-nav-ink); }

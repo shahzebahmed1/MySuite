@@ -6,6 +6,20 @@ body.sidebar-merge .page-shell {
   max-width: 1100px;
 }
 
+body.sidebar-merge[data-topbar-search="field"] .page-shell {
+  max-width: none;
+}
+
+body.sidebar-merge[data-topbar-search="field"] .sidebar .nav-item {
+  font-size: 14px;
+}
+
+html[data-dashboard-shell="monochrome"] body.sidebar-merge[data-dashboard-card-layout][data-topbar-search="field"] .home-topbar.is-page-header,
+body.sidebar-merge[data-topbar-search="field"] .home-topbar.is-page-header {
+  row-gap: 24px;
+  margin-bottom: 14px;
+}
+
 body.sidebar-merge .page-header {
   display: flex;
   align-items: flex-start;
@@ -50,10 +64,8 @@ body.sidebar-merge .page-shell .card h2 {
 body.sidebar-merge .page-tabs,
 body.sidebar-merge .pkg-tabs,
 body.sidebar-merge .dir-tabs,
-body.sidebar-merge .incident-tabs,
 body.sidebar-merge .amenity-section-tabs,
 body.sidebar-merge .maintenance-tabs,
-body.sidebar-merge .elevator-tabs,
 body.sidebar-merge .absence-tabs {
   display: flex;
   flex-wrap: wrap;
@@ -64,10 +76,8 @@ body.sidebar-merge .absence-tabs {
 body.sidebar-merge .page-tabs button,
 body.sidebar-merge .pkg-tab,
 body.sidebar-merge .dir-tab,
-body.sidebar-merge .incident-tab,
 body.sidebar-merge .amenity-section-tabs button,
 body.sidebar-merge .maintenance-tabs button,
-body.sidebar-merge .elevator-tabs button,
 body.sidebar-merge .absence-tabs button {
   display: inline-flex;
   align-items: center;
@@ -87,10 +97,8 @@ body.sidebar-merge .absence-tabs button {
 body.sidebar-merge .page-tabs button[aria-selected="true"],
 body.sidebar-merge .pkg-tab.active,
 body.sidebar-merge .dir-tab.active,
-body.sidebar-merge .incident-tab[aria-selected="true"],
 body.sidebar-merge .amenity-section-tabs button[aria-selected="true"],
 body.sidebar-merge .maintenance-tabs button[aria-selected="true"],
-body.sidebar-merge .elevator-tabs button[aria-selected="true"],
 body.sidebar-merge .absence-tabs button[aria-selected="true"] {
   border-color: var(--home-ink);
   background: var(--home-ink);

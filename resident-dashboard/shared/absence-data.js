@@ -113,7 +113,7 @@ function createAbsence(payload) {
     createdAt: new Date().toISOString()
   };
   list.push(absence);
-  setAbsences(list);
+  localStorage.setItem(ABSENCE_STORAGE_KEY, JSON.stringify(list));
   return { ok: true, absence };
 }
 

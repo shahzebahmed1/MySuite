@@ -6,8 +6,8 @@
 /* Subpages: same account/title rhythm as Home (Welcome home…). */
 .home-topbar.is-page-header {
   align-items:center;
-  row-gap:22px;
-  margin-bottom:30px;
+  row-gap:14px;
+  margin-bottom:14px;
 }
 .home-topbar.is-page-header .home-topbar-actions {
   grid-column:1;
@@ -30,7 +30,7 @@
   align-items:flex-start;
   gap:8px;
 }
-.home-topbar .topbar-page-copy h1 { margin:0; color:var(--home-ink); font:500 clamp(27.6px,2.52vw,38.4px)/1.15 var(--dashboard-font-family,'Red Hat Display',sans-serif); letter-spacing:-.03em; }
+.home-topbar .topbar-page-copy h1 { margin:0; color:var(--home-ink); font:700 32px/1.2 var(--dashboard-font-family,'Red Hat Display',sans-serif); letter-spacing:-.02em; }
 .home-topbar .topbar-page-note { margin:0; max-width:42rem; color:var(--home-muted); font-size:14px; line-height:1.45; }
 .home-topbar .topbar-page-note[hidden] { display:none; }
 body[data-page-title-in-topbar] .page-header[hidden] { display:none; }

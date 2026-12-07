@@ -1,0 +1,20 @@
+/* Staff-specific content retains the approved resident design system. */
+.hero-top-split > .concierge-activity-card { min-width:0; padding:22px; }
+.concierge-activity-card .alt-empty { margin:16px 0; padding:0; }
+.concierge-activity-card .alt-btn-primary { margin-top:10px; }
+body[data-hero-width="full"] .concierge-activity-card { margin:18px 0; }
+.hero-suite-stat strong { font-variant-numeric:tabular-nums; }
+
+/* Compact concierge welcome banner. */
+.hero-suite-bar.has-inline-right { align-self:start; padding:14px 22px; gap:18px; }
+.hero-suite-bar .hero-suite-main { align-content:center; gap:0; }
+.hero-suite-bar .hero-suite-head { gap:6px; }
+
+/* Supplied lobby photograph for the concierge welcome banner. */
+body[data-portal-role="concierge"] .hero-suite-bar { background-image:url("../assets/concierge-lobby-header.png"); background-position:center 40%; background-size:cover; }
+body[data-portal-role="concierge"] .hero-suite-welcome { color:#fff; }
+
+body[data-portal-role="concierge"] .hero-suite-main { align-content:start; }
+body[data-portal-role="concierge"] .hero-suite-head { align-content:start; gap:5px; }
+body[data-portal-role="concierge"] .concierge-hero-date { display:block; color:#fff; font-size:14px; line-height:1.4; }
+body[data-portal-role="concierge"] .hero-role-badge { color:#fff; }

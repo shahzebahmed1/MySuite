@@ -11,11 +11,9 @@ const NAV = [
   { href: 'events.html', label: 'Events', icon: 'calendar' },
   { href: 'packages.html', label: 'Packages', icon: 'package' },
   { href: 'contact-directory.html', label: 'Contact directory', icon: 'users' },
-  { href: 'amenities.html', label: 'Amenities', icon: 'pool', group: 'Home services' },
-  { href: 'elevator-bookings.html', label: 'Book elevator', icon: 'elevator' },
+  { href: 'amenities.html', label: 'Amenity Bookings', icon: 'pool', group: 'Home services' },
   { href: 'maintenance.html', label: 'Maintenance', icon: 'wrench' },
   { href: 'long-term-absence.html', label: 'Long-term absence', icon: 'suitcase' },
-  { href: 'incident-report.html', label: 'Incident Reports', icon: 'alert', group: 'Records' },
   { href: 'daily-log.html', label: 'Activity Log', icon: 'clipboard' }
 ];
 
@@ -147,8 +145,8 @@ page({
   file: 'events.html',
   title: 'Events',
   active: 'events.html',
-  extraCss: ['events.css?v=11', 'announcements.css?v=1'],
-  extraJs: ['announcements-data.js?v=2', 'events-page.js?v=9'],
+  extraCss: ['events.css?v=16', 'announcements.css?v=1'],
+  extraJs: ['announcements-data.js?v=2', 'events-page.js?v=11'],
   main: `   <div class="page-shell events-layout">
     <header class="page-header">
      <div>
@@ -157,19 +155,17 @@ page({
      </div>
     </header>
     <section class="page-panel events-calendar-card" aria-label="Events">
-     <div class="events-mode-row">
-      <div class="events-view-switch" role="tablist" aria-label="Events views">
-       <button type="button" role="tab" aria-selected="true" data-events-mode="calendar">Calendar</button>
-       <button type="button" role="tab" aria-selected="false" data-events-mode="list" tabindex="-1">List</button>
-      </div>
-     </div>
      <div class="events-cal-toolbar" id="events-cal-toolbar">
+      <div class="events-view-switch events-mode-switch" role="tablist" aria-label="Events views">
+       <button type="button" role="tab" aria-selected="true" data-events-mode="calendar">Calendar View</button>
+       <button type="button" role="tab" aria-selected="false" data-events-mode="list" tabindex="-1">List View</button>
+      </div>
       <div class="events-cal-heading" id="events-cal-nav">
        <button type="button" data-cal-nav="prev" aria-label="Previous"><i data-icon="left"></i></button>
        <h2 id="events-calendar-label">Month</h2>
        <button type="button" data-cal-nav="next" aria-label="Next"><i data-icon="chevron"></i></button>
       </div>
-      <div class="events-view-switch" role="tablist" aria-label="Calendar range">
+      <div class="events-view-switch" id="events-range-switch" role="tablist" aria-label="Calendar range">
        <button type="button" role="tab" aria-selected="true" data-events-range="month">Month</button>
        <button type="button" role="tab" aria-selected="false" data-events-range="week" tabindex="-1">Week</button>
        <button type="button" role="tab" aria-selected="false" data-events-range="day" tabindex="-1">Day</button>
@@ -177,14 +173,13 @@ page({
      </div>
      <div id="events-calendar-panel">
       <div class="events-cal-weekdays" id="events-cal-weekdays" aria-hidden="true">
-       <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+       <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
       </div>
       <div id="events-calendar-grid" class="events-cal-grid is-month"></div>
      </div>
      <div id="events-list-panel" hidden>
-      <h2 class="events-list-title">Upcoming Events</h2>
       <div id="events-list" class="announcement-list"></div>
-      <p id="events-empty" class="events-empty" hidden>No upcoming events right now.</p>
+      <p id="events-empty" class="events-empty" hidden>No events in this month.</p>
      </div>
     </section>
    </div>`
@@ -270,18 +265,18 @@ page({
 
 page({
   file: 'amenities.html',
-  title: 'Amenities',
+  title: 'Amenity Bookings',
   active: 'amenities.html',
   extraJs: ['amenities-data.js?v=1', 'amenities-page.js?v=1'],
   main: `   <div class="page-shell">
     <header class="page-header">
      <div>
-      <h1>Amenities</h1>
+      <h1>Amenity Bookings</h1>
       <p class="welcome-note">Book shared spaces like the pool or common area, and review your reservations.</p>
      </div>
     </header>
     <p id="amenity-page-error" class="page-error" role="alert" hidden></p>
-    <div class="page-tabs" role="tablist" aria-label="Amenities">
+    <div class="page-tabs" role="tablist" aria-label="Amenity Bookings">
      <button type="button" role="tab" aria-selected="true" data-amenity-tab="book">Book</button>
      <button type="button" role="tab" aria-selected="false" data-amenity-tab="active" tabindex="-1">Active <span data-tab-count>0</span></button>
      <button type="button" role="tab" aria-selected="false" data-amenity-tab="past" tabindex="-1">Past <span data-tab-count>0</span></button>
@@ -313,56 +308,6 @@ page({
    </div>`
 });
 
-page({
-  file: 'elevator-bookings.html',
-  title: 'Book elevator',
-  active: 'elevator-bookings.html',
-  extraCss: ['elevator-bookings.css?v=1'],
-  extraJs: ['../shared/elevator-booking-data.js?v=1', 'elevator-bookings.js?v=1'],
-  main: `   <div class="page-shell">
-    <header class="page-header">
-     <div>
-      <h1>Book elevator</h1>
-      <p class="welcome-note">Reserve the service elevator for a move or delivery. Overlapping times are not allowed.</p>
-     </div>
-    </header>
-    <div class="elevator-tabs page-tabs" role="tablist" aria-label="Elevator requests">
-     <button type="button" id="elevator-tab-create" role="tab" aria-selected="true" aria-controls="elevator-create-panel" data-elevator-tab="create"><span data-tab-label>Submit a request</span></button>
-     <button type="button" id="elevator-tab-open" role="tab" aria-selected="false" aria-controls="elevator-requests-panel" tabindex="-1" data-elevator-tab="open"><span data-tab-label>Open requests</span><span data-tab-count>0</span></button>
-     <button type="button" id="elevator-tab-past" role="tab" aria-selected="false" aria-controls="elevator-requests-panel" tabindex="-1" data-elevator-tab="past"><span data-tab-label>Past requests</span><span data-tab-count>0</span></button>
-    </div>
-    <div class="elevator-layout">
-     <section id="elevator-create-panel" class="page-panel" role="tabpanel" aria-labelledby="elevator-tab-create" tabindex="0">
-      <h2>New booking</h2>
-      <form id="elevator-form" class="arrive-form page-form">
-       <div class="arrive-fields">
-        <label>Date<input id="elv-date" name="date" type="date" required></label>
-        <div class="time-row">
-         <label>Start time<input id="elv-start" name="startTime" type="time" required></label>
-         <label>End time<input id="elv-end" name="endTime" type="time" required></label>
-        </div>
-        <label>Reason
-         <select name="reason" required>
-          <option value="">Select a reason</option>
-          <option value="Move">Move</option>
-          <option value="Delivery">Delivery</option>
-          <option value="Other">Other</option>
-         </select>
-        </label>
-        <label>Notes <span class="sr-only">(optional)</span><textarea name="notes" rows="3" maxlength="500" placeholder="Optional details for the desk"></textarea></label>
-       </div>
-       <p id="form-message" class="form-message" role="status" hidden></p>
-       <button class="button" type="submit">Submit request <i data-icon="arrow"></i></button>
-      </form>
-     </section>
-     <section id="elevator-requests-panel" class="page-panel" role="tabpanel" aria-labelledby="elevator-tab-open" tabindex="0" hidden>
-      <h2 id="elevator-list-title">Open requests</h2>
-      <div id="booking-list" class="page-list"></div>
-      <p id="booking-empty" class="page-empty" hidden>You have no open elevator requests.</p>
-     </section>
-    </div>
-   </div>`
-});
 
 page({
   file: 'maintenance.html',
@@ -471,53 +416,6 @@ page({
    </div>`
 });
 
-page({
-  file: 'incident-report.html',
-  title: 'Incident Reports',
-  active: 'incident-report.html',
-  extraJs: ['incident-report-data.js?v=1', 'incident-report-page.js?v=1'],
-  main: `   <div class="page-shell">
-    <header class="page-header">
-     <div>
-      <h1>Incident Reports</h1>
-      <p class="welcome-note">Report a building concern and review the reports you have submitted.</p>
-     </div>
-    </header>
-    <div class="page-tabs" role="tablist" aria-label="Incident reports">
-     <button type="button" role="tab" aria-selected="true" data-incident-tab="create">Report an incident</button>
-     <button type="button" role="tab" aria-selected="false" data-incident-tab="mine" tabindex="-1">My reports <span data-tab-count>0</span></button>
-    </div>
-    <section id="incident-create" class="page-panel">
-     <h2>What happened?</h2>
-     <form id="incident-form" class="page-form">
-      <div class="form-grid">
-       <label>When did it occur?<input name="occurredAt" type="datetime-local" required></label>
-       <label>Location<input name="location" type="text" required maxlength="120" placeholder="Lobby, parkade, hallway…"></label>
-       <label>Type
-        <select name="type" required>
-         <option value="">Choose a type</option>
-         <option>Noise</option>
-         <option>Safety</option>
-         <option>Property damage</option>
-         <option>Parking</option>
-         <option>Water leak</option>
-         <option>Other</option>
-        </select>
-       </label>
-       <label>People involved <span class="sr-only">(optional)</span><input name="peopleInvolved" type="text" maxlength="200" placeholder="Optional"></label>
-      </div>
-      <label>Description<textarea name="description" required minlength="20" maxlength="5000" rows="6" placeholder="Describe what you observed."></textarea></label>
-      <p id="incident-error" class="form-message is-error" role="alert" hidden></p>
-      <button class="button" type="submit">Submit report <i data-icon="arrow"></i></button>
-     </form>
-    </section>
-    <section id="incident-list-panel" class="page-panel" hidden>
-     <h2>My reports</h2>
-     <div id="incident-list" class="page-list"></div>
-     <p id="incident-empty" class="page-empty" hidden>You have not submitted any incident reports yet.</p>
-    </section>
-   </div>`
-});
 
 page({
   file: 'daily-log.html',

@@ -4,6 +4,7 @@
   if (!main || main.querySelector('.home-topbar')) return;
 
   const isHome = /(?:^|\/)(?:index\.html)?$/.test(location.pathname.replace(/\/+$/, '/') || '/');
+  const useSearchField = isHome || document.body.hasAttribute('data-topbar-search');
   const bar = document.createElement('div');
   bar.className = 'home-topbar';
   bar.setAttribute('aria-label', 'Dashboard shortcuts');
@@ -29,7 +30,7 @@
     </button>
   </div>`;
 
-  const searchPopover = isHome
+  const searchPopover = useSearchField
     ? `<section class="topbar-popover topbar-popover-search" id="home-topbar-search" hidden aria-label="Portal search"><strong>Find a page</strong><div class="topbar-search-results"></div></section>`
     : `<section class="topbar-popover topbar-popover-search" id="home-topbar-search" hidden aria-label="Portal search">
     <label class="topbar-search-inline" for="home-topbar-query">
@@ -46,7 +47,7 @@
       ${searchPopover}`;
   } else {
     bar.classList.add('is-page-header');
-    bar.innerHTML = `${searchIconHtml}${accountHtml}<div class="topbar-page-copy"><h1></h1><p class="topbar-page-note" hidden></p></div>${searchPopover}`;
+    bar.innerHTML = `${useSearchField ? searchBubbleHtml : searchIconHtml}${accountHtml}<div class="topbar-page-copy"><h1></h1><p class="topbar-page-note" hidden></p></div>${searchPopover}`;
   }
 
   main.prepend(bar);
@@ -63,9 +64,12 @@
 
   if (isHome) {
     bar.querySelector('.topbar-heading h1').textContent = `Welcome home, ${name.split(/\s+/)[0]}`;
+  } else if (document.body.hasAttribute('data-hide-page-copy')) {
+    bar.querySelector('.topbar-page-copy')?.remove();
+    main.querySelector('.page-header')?.remove();
   } else {
     const pageHeader = main.querySelector('.page-header');
-    const sourceTitle = pageHeader?.querySelector('h1') || main.querySelector('h1');
+    const sourceTitle = pageHeader?.querySelector('h1') || main.querySelector('.page-shell h1');
     const sourceNote = pageHeader?.querySelector('.welcome-note');
     const titleEl = bar.querySelector('.topbar-page-copy h1');
     const noteEl = bar.querySelector('.topbar-page-note');
@@ -83,14 +87,15 @@
 
   const pages = [
     ['Home', './'],
+    ['My Account', 'my-account.html'],
+    ['Payments', 'payments.html'],
+    ['Documents', 'documents.html'],
     ['Contact directory', 'contact-directory.html'],
     ['Packages', 'packages.html'],
-    ['Incident Reports', 'incident-report.html'],
     ['Activity Log', 'daily-log.html'],
-    ['Amenities', 'amenities.html'],
-    ['Book elevator', 'elevator-bookings.html'],
-    ['Long-term absence', 'long-term-absence.html'],
-    ['Maintenance', 'maintenance.html'],
+    ['Amenity Bookings', 'amenities.html'],
+    ['Long-Term Absence', 'long-term-absence.html'],
+    ['Service Requests', 'service-requests.html'],
     ['Community Updates', 'announcements.html'],
     ['Events', 'events.html']
   ];

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<meta content="#fafafa" name="theme-color"/>
+<title>MySuite — Amenity Bookings</title>
+<script src="resident-shared-appearance.js?v=0fdedfdc440c"></script>
+<script src="home-preferences.js?v=1dd02be985e0"></script>
+<script src="home-dark-mode.js?v=ca07c703d137"></script>
+<script src="home-start-position.js?v=9f5832c5b76d"></script>
+<link href="../shared/tokens.css?v=e0df8a2e8a54" rel="stylesheet"/>
+<link href="../shared/base.css?v=8f3175ec7854" rel="stylesheet"/>
+<link href="home-fonts.css?v=a29019b07f42" rel="stylesheet"/>
+<link href="home-dashboard.css?v=486b424d87f3" rel="stylesheet"/>
+<link href="home-topbar.css?v=1343b612c745" rel="stylesheet"/>
+<link href="home-dark-mode.css?v=19d2b3cb4554" rel="stylesheet"/>
+<link href="resident-supplied-logo.css?v=d154157c2083" rel="stylesheet"/>
+<link href="home-fit-overview.css?v=a54a2b9e8d12" rel="stylesheet"/>
+<link href="home-priority.css?v=5b8830fae105" rel="stylesheet"/>
+<link href="pages.css?v=10a58fc910e0" rel="stylesheet"/>
+<link href="amenities-images.css?v=6186046a1163" rel="stylesheet"/>
+<link href="amenities-calendar.css?v=2fe690821b00" rel="stylesheet"/>
+<script defer="" src="../shared/icons.js?v=40fed30b4c5a"></script>
+<script defer="" src="../shared/utils.js?v=4e85d6218aa8"></script>
+<script defer="" src="../shared/mockdata.js?v=7bbd32195581"></script><script defer="" src="concierge-context.js?v=218443f71a88"></script>
+<script defer="" src="amenities-data.js?v=f7227f5b5b8c"></script>
+<script defer="" src="amenities-calendar.js?v=7bbcb96b87f5"></script>
+<script defer="" src="amenities-page.js?v=22f43c44ed01"></script>
+<script defer="" src="page-common.js?v=3addc7205c58"></script>
+<script defer="" src="home-topbar.js?v=eb949dfeaff8"></script>
+<script defer="" src="resident-supplied-logo.js?v=7dfe53c549b0"></script>
+<link href="concierge-context.css?v=ba3dde6c9646" rel="stylesheet"/></head>
+<body class="sidebar-merge resident-sidebar" data-breadcrumb="Amenity Bookings" data-dashboard-card-layout="" data-portal-role="concierge" data-sidebar-palette="original-cream" data-time="afternoon" data-topbar-search="field">
+<button aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation" class="mobile-toggle icon-button" data-action="menu">
+<i data-icon="menu"></i>
+</button>
+<div class="scrim" data-action="close-menu"></div>
+<aside aria-label="Main navigation" class="sidebar" id="sidebar">
+<a class="brand" href="./">
+    MySuite
+    <span class="brand-dot">.</span>
+</a>
+<nav><a class="nav-item" href="./"><i data-icon="home"></i> Home</a><a class="nav-item" href="contact-directory.html"><i data-icon="users"></i> Contact Directory</a><a class="nav-item" href="packages.html"><i data-icon="package"></i> Packages</a><a class="nav-item" href="daily-log.html"><i data-icon="clipboard"></i> Activity Log</a><a class="nav-item" href="announcements.html"><i data-icon="megaphone"></i> Announcements</a><a class="nav-item" href="events.html"><i data-icon="calendar"></i> Calendar</a><a aria-current="page" class="nav-item active" href="amenities.html"><i data-icon="pool"></i> Amenity Bookings</a><a class="nav-item" href="service-requests.html"><i data-icon="wrench"></i> Maintenance Requests</a><a class="nav-item" href="long-term-absence.html"><i data-icon="suitcase"></i> Long-Term Absence</a><a class="nav-item" href="documents.html"><i data-icon="file"></i> Documents</a></nav>
+<div class="sidebar-bottom">
+<a class="logout" href="../">
+<i data-icon="logout"></i>
+     Log out
+    </a>
+</div>
+</aside>
+<main>
+<div class="page-shell amenities-layout">
+<header class="page-header">
+<div>
+<h1>Amenity Bookings</h1>
+</div>
+</header>
+<p class="page-error" hidden="" id="amenity-page-error" role="alert"></p>
+<button class="button amenity-calendar-button" id="amenity-view-calendar" type="button"><i data-icon="calendar"></i>Calendar View</button>
+<button class="button amenity-bookings-button" id="amenity-view-bookings" type="button">My Bookings</button>
+<section class="page-panel" id="amenity-book-panel">
+<h2>Choose a space</h2>
+<form class="page-form" id="amenity-form">
+<fieldset class="amenity-choices">
+<legend class="sr-only">Amenity</legend>
+<label class="amenity-choice"><input name="amenity" required="" type="radio" value="common-area"/><img alt="" class="amenity-photo" height="1000" src="../assets/amenity-common-area.jpg" width="1500"/><span class="amenity-photo-copy"><strong>Common area</strong><span>$20 per booking</span></span></label>
+<label class="amenity-choice"><input name="amenity" type="radio" value="pool"/><img alt="" class="amenity-photo" height="1024" src="../assets/amenity-pool.jpg" width="1536"/><span class="amenity-photo-copy"><strong>Pool</strong><span>$20 per booking</span></span></label>
+<label class="amenity-choice"><input name="amenity" type="radio" value="gym-test"/><img alt="" class="amenity-photo" height="1000" src="../assets/amenity-gym.jpg" width="1500"/><span class="amenity-photo-copy"><strong>Gym</strong><span>$20 per booking</span></span></label>
+<label class="amenity-choice"><input name="amenity" type="radio" value="games-room-test"/><img alt="" class="amenity-photo" height="1000" src="../assets/amenity-games-room.jpg" width="1500"/><span class="amenity-photo-copy"><strong>Games room</strong><span>$20 per booking</span></span></label>
+</fieldset>
+<div class="form-grid">
+<label>Date<input name="date" required="" type="date"/></label>
+<label>Start time<input name="startTime" required="" type="time" value="14:00"/></label>
+<label>End time<input name="endTime" required="" type="time" value="15:00"/></label>
+<label>Notes <span class="sr-only">(optional)</span><input maxlength="200" name="notes" placeholder="Optional" type="text"/></label>
+</div>
+<p class="form-message is-error" hidden="" id="amenity-form-error" role="alert"></p>
+<button class="button" type="submit">Confirm booking <i data-icon="arrow"></i></button>
+</form>
+</section>
+<section aria-label="Building amenity bookings calendar" class="page-panel" hidden="" id="amenity-calendar-panel">
+<div class="amenity-calendar-toolbar">
+<div class="amenity-month-navigation"><button aria-label="Previous month" id="amenity-month-prev" type="button"><i data-icon="left"></i></button><h2 id="amenity-calendar-month"></h2><button aria-label="Next month" id="amenity-month-next" type="button"><i data-icon="chevron"></i></button><button id="amenity-calendar-today" type="button">Today</button></div>
+<label class="amenity-calendar-filter"><span>Space</span><select aria-label="Filter calendar by space" id="amenity-calendar-space"><option value="all">All spaces</option></select></label>
+</div>
+<div class="amenity-calendar-layout">
+<div class="amenity-month-board"><div aria-hidden="true" class="amenity-calendar-weekdays"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div><div aria-label="Choose a date" class="amenity-calendar-grid" id="amenity-calendar-grid" role="group"></div></div>
+<section aria-labelledby="amenity-day-heading" class="amenity-day-agenda"><h2 id="amenity-day-heading" role="status"></h2><p id="amenity-day-count"></p><div aria-label="Bookings for the selected date" id="amenity-day-bookings" tabindex="0"></div></section>
+</div>
+</section>
+<section aria-label="My bookings" class="page-panel" hidden="" id="amenity-list-panel">
+<div class="page-list" id="amenity-list"></div>
+<p class="page-empty" hidden="" id="amenity-empty">No bookings here yet.</p>
+</section>
+</div>
+<footer class="page-footer">
+<span>MySuite ? Concierge portal.</span>
+<button data-action="help" type="button">Need a hand?</button>
+</footer>
+</main>
+<dialog id="modal">
+<div class="dialog-top">
+<p class="eyebrow">MYSUITE</p>
+<button aria-label="Close dialog" class="icon-button" data-action="close-modal" type="button">
+<i data-icon="close"></i>
+</button>
+</div>
+<h2 id="modal-title"></h2>
+<div id="modal-body"></div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+</body>
+</html>

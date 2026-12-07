@@ -1,0 +1,40 @@
+from playwright.sync_api import sync_playwright, expect
+
+with sync_playwright() as p:
+    browser = p.chromium.launch(headless=True, channel='chrome', timeout=20000)
+    page = browser.new_page(viewport={"width": 1440, "height": 900}, timezone_id='America/Edmonton')
+    page.set_default_timeout(10000)
+    errors = []
+    page.on('pageerror', lambda error: errors.append(str(error)))
+    page.goto('http://127.0.0.1:5174/resident/long-term-absence.html')
+    expect(page.locator('.sidebar nav a')).to_have_count(11)
+    assert page.locator('.sidebar .nav-group').all_text_contents() == ['\n     Your building\n    ', '\n     Home services\n    ']
+    expect(page.locator('.record-row')).to_have_count(3)
+    expect(page.locator('.record-columns > span')).to_have_count(2)
+    assert all('Suite' not in text for text in page.locator('.record-row summary').all_text_contents())
+    page.get_by_role('searchbox', name='Search absence notices').fill('no-match-xyz')
+    expect(page.get_by_text('No matching notices', exact=True)).to_be_visible()
+    page.get_by_role('searchbox', name='Search absence notices').fill('')
+    page.get_by_role('button', name='New absence', exact=True).click()
+    expect(page.locator('.topbar-page-copy h1')).to_have_text('Create an Absence Notice')
+    page.get_by_label('Away from', exact=True).fill('2027-02-01')
+    page.get_by_label('Return date', exact=True).fill('2027-02-10')
+    page.get_by_label('Contact name', exact=True).fill('Jamie Example')
+    page.get_by_label('Contact phone', exact=True).fill('(403) 555-0182')
+    page.get_by_label('Hold packages at the front desk', exact=True).check()
+    page.get_by_role('button', name='Send notice', exact=True).click()
+    expect(page.locator('.record-row')).to_have_count(4)
+    page.reload()
+    expect(page.locator('.record-row')).to_have_count(4)
+    saved = page.evaluate("getAbsencesForSuite('101').find(item => item.emergencyName === 'Jamie Example')")
+    assert saved['holdPackages'] and not saved['checkResidence']
+    page.locator('.record-row summary').first.click()
+    expect(page.locator('.record-row[open] .record-details')).to_be_visible()
+    page.screenshot(path='tmp/absence-final-desktop.png', full_page=True)
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.wait_for_timeout(300)
+    assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+    page.screenshot(path='tmp/absence-final-mobile.png', full_page=True)
+    assert not errors, errors
+    print('Passed: navigation, absence list and date range, search, form submission, saved notices, details, and responsive layout.', flush=True)
+    browser.close()

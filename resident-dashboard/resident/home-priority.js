@@ -77,27 +77,28 @@ function renderHomeNotices() {
   const items = homeAnnouncements();
   const events = document.querySelector('#home-events-list');
   const isEvent = notice => notice.type === 'event';
-  const renderNotice = notice => {
+  const renderNotice = (notice, useFullBody = false) => {
     const icon = ['pool', 'building', 'users', 'megaphone'].includes(notice.icon) ? notice.icon : 'megaphone';
     const meta = notice.type === 'event' && notice.eventWhen
       ? notice.eventWhen
       : [notice.category, homeBriefAge(notice.postedAt)].filter(Boolean).join(' · ');
+    const copy = useFullBody ? (notice.body || notice.summary || '') : (notice.summary || notice.body || '');
     return `<li>
       <button class="home-notice" type="button" data-announcement="${homeBriefEscape(notice.id)}">
         <span class="home-notice-icon"><i data-icon="${icon}"></i></span>
         <span class="home-notice-copy">
           <strong>${homeBriefEscape(notice.title)}</strong>
-          <span>${homeBriefEscape(notice.summary || notice.body || '')}</span>
+          <span>${homeBriefEscape(copy)}</span>
           <em>${homeBriefEscape(meta)}</em>
         </span>
         <i data-icon="chevron"></i>
       </button>
     </li>`;
   };
-  list.innerHTML = items.filter(notice => !isEvent(notice)).slice(0, 4).map(renderNotice).join('')
+  list.innerHTML = items.filter(notice => !isEvent(notice)).slice(0, 1).map(n => renderNotice(n, true)).join('')
     || '<li class="home-card-empty">No announcements right now.</li>';
   if (events) {
-    events.innerHTML = items.filter(isEvent).slice(0, 3).map(renderNotice).join('')
+    events.innerHTML = items.filter(isEvent).slice(0, 2).map(n => renderNotice(n, false)).join('')
       || '<li class="home-card-empty">No upcoming events right now.</li>';
     renderIcons(events);
   }

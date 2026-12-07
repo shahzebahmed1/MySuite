@@ -1,0 +1,13 @@
+const fs = require('fs');
+let js = fs.readFileSync('resident/documents.js', 'utf8');
+const from = '        <span class="drive-tree-spacer"></span>\n        <button type="button" class="drive-tree-item" role="treeitem" data-tree-root${rootCurrent ? \' aria-current="page"\' : \'\'}>${ICONS.folderOpen}<span>File Library</span></button>';
+if (!js.includes(from)) throw new Error('Missing root tree item');
+js = js.replace(from, () => '        <button type="button" class="drive-tree-item" role="treeitem" data-tree-root${rootCurrent ? \' aria-current="page"\' : \'\'}><span>File Library</span></button>');
+fs.writeFileSync('resident/documents.js', js, 'utf8');
+let css = fs.readFileSync('resident/documents.css', 'utf8');
+css += '\n.drive-tree-row.root .drive-tree-item { padding-left: 12px; }\n';
+fs.writeFileSync('resident/documents.css', css, 'utf8');
+let html = fs.readFileSync('resident/documents.html', 'utf8');
+html = html.replace('documents.js?v=6', 'documents.js?v=7').replace('documents.css?v=4', 'documents.css?v=5');
+fs.writeFileSync('resident/documents.html', html, 'utf8');
+console.log('ok');

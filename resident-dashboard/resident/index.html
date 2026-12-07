@@ -19,16 +19,17 @@
   <link href="../shared/base.css?v=695979e8e412" rel="stylesheet"/>
   <link href="home-fonts.css?v=a29019b07f42" rel="stylesheet"/>
   <link href="home-dashboard.css?v=31481a3b5af7" rel="stylesheet"/>
-  <link href="home-topbar.css?v=title-align-1" rel="stylesheet"/>
+  <link href="home-topbar.css?v=title-align-2" rel="stylesheet"/>
   <link href="home-dark-mode.css?v=d929640f6459" rel="stylesheet"/>
   <link href="resident-supplied-logo.css?v=cc2687299f4b" rel="stylesheet"/>
   <link href="home-fit-overview.css?v=a54a2b9e8d12" rel="stylesheet"/>
-  <link href="home-priority.css?v=booking-layout-switch-32" rel="stylesheet"/>
+  <link href="home-priority.css?v=booking-layout-switch-34" rel="stylesheet"/>
+  <link href="dashboard-designs.css?v=89" rel="stylesheet"/>
   <script defer="" src="../shared/icons.js?v=1849b2733794">
   </script>
   <script defer="" src="../shared/utils.js?v=4e85d6218aa8">
   </script>
-  <script defer="" src="../shared/mockdata.js?v=active-fob-numbers-23">
+  <script defer="" src="../shared/mockdata.js?v=weather-undo-1">
   </script>
   <script defer="" src="packages-data.js?v=home-brief-4">
   </script>
@@ -38,15 +39,16 @@
   </script>
   <script defer="" src="app.js?v=events-page-1">
   </script>
-  <script defer="" src="home-priority.js?v=events-page-1">
+  <script defer="" src="home-priority.js?v=events-page-3">
   </script>
-  <script defer="" src="home-topbar.js?v=events-page-1">
+  <script defer="" src="home-topbar.js?v=events-page-2">
   </script>
   <script defer="" src="resident-supplied-logo.js?v=da567e51a7c7">
   </script>
   <script defer src="booking-layout.js?v=1"></script>
+  <script defer src="dashboard-designs.js?v=48"></script>
  </head>
- <body class="sidebar-merge resident-sidebar" data-dashboard-card-layout="" data-sidebar-palette="original-cream" data-time="afternoon">
+ <body class="sidebar-merge resident-sidebar" data-dashboard-card-layout="" data-sidebar-palette="original-cream" data-time="afternoon" data-dashboard-design="option7" data-custom-sidebar-width="true" data-hero-width="split" data-hero-style="default" data-hero-weather="on" data-stats-style="icons" data-hero-text="white" data-hero-blur-shape="linear" data-shop-placement="off" style="--home-sidebar-width: 246px; --hero-grad-start: 0.333; --hero-blur: 0px; --hero-blur-reach: 70%; --hero-height: 140px; --hero-bg-x: 4%; --hero-bg-y: 26%; --hero-bg-size: cover;">
   <button aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation" class="mobile-toggle icon-button" data-action="menu">
    <i data-icon="menu">
    </i>
@@ -65,6 +67,18 @@
      <i data-icon="home">
      </i>
      Home
+    </a>
+    <a class="nav-item" href="my-account.html">
+     <i data-icon="users"></i>
+     My Account
+    </a>
+    <a class="nav-item" href="payments.html">
+     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 10h20M6 15h4"/></svg>
+     Payments
+    </a>
+    <a class="nav-item" href="documents.html">
+     <i data-icon="file"></i>
+     Documents
     </a>
     <p class="nav-group">
      Your building
@@ -95,46 +109,25 @@
     <a class="nav-item" href="amenities.html">
      <i data-icon="pool">
      </i>
-     Amenities
+     Amenity Bookings
     </a>
-    <a class="nav-item" href="elevator-bookings.html">
-     <i data-icon="elevator">
-     </i>
-     Book elevator
-    </a>
-    <a class="nav-item" href="maintenance.html">
+    <a class="nav-item" href="service-requests.html">
      <i data-icon="wrench">
      </i>
-     Maintenance
+     Service Requests
     </a>
     <a class="nav-item" href="long-term-absence.html">
      <i data-icon="suitcase">
      </i>
-     Long-term absence
+     Long-Term Absence
     </a>
-    <p class="nav-group">
-     Records
-    </p>
-    <a class="nav-item" href="incident-report.html">
-     <i data-icon="alert">
+    <button class="nav-item nav-shop-item" type="button" data-action="shop">
+     <i data-icon="package">
      </i>
-     Incident Reports
-    </a>
-    <a class="nav-item" href="daily-log.html">
-     <i data-icon="clipboard">
-     </i>
-     Activity Log
-    </a>
+     Building Shop
+    </button>
    </nav>
    <div class="sidebar-bottom">
-    <fieldset class="booking-layout-control">
-     <legend>Booking layout</legend>
-     <div class="booking-layout-options">
-      <label><input type="radio" name="booking-layout" value="card-first"/><span>Card first</span></label>
-      <label><input type="radio" name="booking-layout" value="title-first" checked/><span>Title first</span></label>
-      <label><input type="radio" name="booking-layout" value="bookings-first"/><span>Bookings first</span></label>
-     </div>
-    </fieldset>
     <a class="logout" href="../">
      <i data-icon="logout">
      </i>
@@ -143,38 +136,39 @@
    </div>
   </aside>
   <main>
+   <section id="alt-dashboard" class="alt-dashboard" aria-label="Alternate dashboard layout" hidden></section>
    <section aria-labelledby="home-brief-title" class="home-brief">
     <div class="home-brief-panel">
      <div class="home-community">
       <div class="home-announcements">
-    <div class="home-brief-head">
-     <h2 id="home-brief-title">
-      Community Updates
-     </h2>
-       <a class="home-brief-more" href="announcements.html">
-        View All Updates
-        <i data-icon="chevron">
-        </i>
-       </a>
-    </div>
-     <div class="home-brief-feed">
-      <ul class="home-brief-list" id="home-brief-list"></ul>
-     </div>
-      <section class="home-upcoming-events" aria-labelledby="community-events-title">
-       <div class="home-brief-head">
-        <h2 id="community-events-title">Upcoming Events</h2>
-        <a class="home-calendar-link" href="events.html">View Calendar <i data-icon="chevron"></i></a>
+       <div class="home-brief-feed">
+        <div class="home-brief-head">
+         <h2 id="home-brief-title">
+          Community Updates
+         </h2>
+         <a class="home-brief-more" href="announcements.html">
+          View All Updates
+          <i data-icon="chevron">
+          </i>
+         </a>
+        </div>
+        <ul class="home-brief-list" id="home-brief-list"></ul>
        </div>
-       <div class="home-events-card">
-        <ul class="home-brief-list" id="home-events-list"></ul>
-       </div>
-      </section>
+       <section class="home-upcoming-events" aria-labelledby="community-events-title">
+        <div class="home-events-card">
+         <div class="home-brief-head">
+          <h2 id="community-events-title">Upcoming Events</h2>
+          <a class="home-calendar-link" href="events.html">View Calendar <i data-icon="chevron"></i></a>
+         </div>
+         <ul class="home-brief-list" id="home-events-list"></ul>
+        </div>
+       </section>
       </div>
       <div class="home-bookings-column">
-       <div class="home-brief-head bookings-group-heading">
-        <h2>My Bookings</h2>
-       </div>
     <article class="card schedule" id="schedule">
+     <div class="home-brief-head bookings-group-heading">
+      <h2>My Bookings</h2>
+     </div>
      <div id="schedule-list"></div>
     </article>
     <article aria-label="Book a Space" class="card booking-promo" id="booking-promo">
@@ -191,7 +185,7 @@
       <h2>
        My Service Requests
       </h2>
-      <a class="button outline compact" href="maintenance.html" id="home-maint-view-all">
+      <a class="button outline compact" href="service-requests.html" id="home-maint-view-all">
        View All
       </a>
      </div>
@@ -202,10 +196,10 @@
      </div>
      <div class="home-reference">
      <div class="home-payments-section">
-      <div class="home-brief-head">
-       <h2>Payments</h2>
-      </div>
     <article aria-label="Condo fee and suite details" class="card home-record" id="suite-record">
+     <div class="home-brief-head">
+      <h2>Payments</h2>
+     </div>
      <div class="suite-payment" id="home-payments-panel">
      </div>
      <ul class="home-panel-block" id="suite-record-list">

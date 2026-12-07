@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<meta content="#fafafa" name="theme-color"/>
+<title>MySuite — Service Requests</title>
+<script src="resident-shared-appearance.js?v=0fdedfdc440c"></script>
+<script src="home-preferences.js?v=1dd02be985e0"></script>
+<script src="home-dark-mode.js?v=ca07c703d137"></script>
+<script src="home-start-position.js?v=9f5832c5b76d"></script>
+<link href="../shared/tokens.css?v=e0df8a2e8a54" rel="stylesheet"/>
+<link href="../shared/base.css?v=8f3175ec7854" rel="stylesheet"/>
+<link href="home-fonts.css?v=a29019b07f42" rel="stylesheet"/>
+<link href="home-dashboard.css?v=486b424d87f3" rel="stylesheet"/>
+<link href="home-topbar.css?v=1343b612c745" rel="stylesheet"/>
+<link href="home-dark-mode.css?v=19d2b3cb4554" rel="stylesheet"/>
+<link href="resident-supplied-logo.css?v=d154157c2083" rel="stylesheet"/>
+<link href="home-fit-overview.css?v=a54a2b9e8d12" rel="stylesheet"/>
+<link href="home-priority.css?v=5b8830fae105" rel="stylesheet"/>
+<link href="pages.css?v=10a58fc910e0" rel="stylesheet"/>
+<link href="service-requests.css?v=b7d94e1c19fa" rel="stylesheet"/>
+<script defer="" src="../shared/icons.js?v=40fed30b4c5a"></script>
+<script defer="" src="../shared/utils.js?v=4e85d6218aa8"></script>
+<script defer="" src="../shared/mockdata.js?v=7bbd32195581"></script><script defer="" src="concierge-context.js?v=218443f71a88"></script>
+<script defer="" src="maintenance-data.js?v=0268559972ff"></script>
+<script defer="" src="service-attachments.js?v=c47b1e6550fb"></script>
+<script defer="" src="service-requests.js?v=b0f6b5500f30"></script>
+<script defer="" src="page-common.js?v=3addc7205c58"></script>
+<script defer="" src="home-topbar.js?v=eb949dfeaff8"></script>
+<script defer="" src="resident-supplied-logo.js?v=7dfe53c549b0"></script>
+<link href="concierge-context.css?v=ba3dde6c9646" rel="stylesheet"/></head>
+<body class="sidebar-merge resident-sidebar" data-breadcrumb="Service Requests" data-dashboard-card-layout="" data-portal-role="concierge" data-service-page="true" data-sidebar-palette="original-cream" data-time="afternoon">
+<button aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation" class="mobile-toggle icon-button" data-action="menu">
+<i data-icon="menu"></i>
+</button>
+<div class="scrim" data-action="close-menu"></div>
+<aside aria-label="Main navigation" class="sidebar" id="sidebar">
+<a class="brand" href="./">
+    MySuite
+    <span class="brand-dot">.</span>
+</a>
+<nav><a class="nav-item" href="./"><i data-icon="home"></i> Home</a><a class="nav-item" href="contact-directory.html"><i data-icon="users"></i> Contact Directory</a><a class="nav-item" href="packages.html"><i data-icon="package"></i> Packages</a><a class="nav-item" href="daily-log.html"><i data-icon="clipboard"></i> Activity Log</a><a class="nav-item" href="announcements.html"><i data-icon="megaphone"></i> Announcements</a><a class="nav-item" href="events.html"><i data-icon="calendar"></i> Calendar</a><a class="nav-item" href="amenities.html"><i data-icon="pool"></i> Amenity Bookings</a><a aria-current="page" class="nav-item active" href="service-requests.html"><i data-icon="wrench"></i> Maintenance Requests</a><a class="nav-item" href="long-term-absence.html"><i data-icon="suitcase"></i> Long-Term Absence</a><a class="nav-item" href="documents.html"><i data-icon="file"></i> Documents</a></nav>
+<div class="sidebar-bottom">
+<a class="logout" href="../">
+<i data-icon="logout"></i>
+     Log out
+    </a>
+</div>
+</aside>
+<main>
+<div class="page-shell service-layout">
+<header class="page-header">
+<div>
+<h1>Service Requests</h1>
+<p class="welcome-note">Report an issue and follow the progress of requests for your home.</p>
+</div>
+</header>
+<p class="page-error" hidden="" id="maintenance-error" role="alert"></p>
+<section aria-label="Create a Service Request" class="page-panel service-create" hidden="" id="maintenance-create">
+<button class="service-back" hidden="" id="service-back" type="button"><i data-icon="left"></i>Back to requests</button>
+<form class="page-form" id="maintenance-form">
+<label>Request Type
+        <select aria-label="Request Type" name="category" required="">
+<option value="">Choose a request type</option>
+<option>Plumbing</option>
+<option>Heating &amp; cooling</option>
+<option>Electrical</option>
+<option>Doors &amp; windows</option>
+<option>Appliances</option>
+<option>Other</option>
+</select>
+</label>
+<label>Subject<input maxlength="100" minlength="3" name="title" placeholder="For example, kitchen tap is leaking" required="" type="text"/></label>
+<div class="form-grid">
+<label>Priority<select aria-label="Priority" name="priority" required=""><option value="low">Low</option><option selected="" value="normal">Normal</option><option value="high">High</option></select><small>Choose how urgently the issue needs attention.</small></label>
+<label>Location
+        <select aria-label="Location" name="location" required="">
+<option value="">Choose a location</option>
+<option>Kitchen</option>
+<option>Bathroom</option>
+<option>Bedroom</option>
+<option>Living room</option>
+<option>Other area</option>
+</select>
+</label>
+</div>
+<label>Detailed Description<textarea maxlength="2000" minlength="10" name="note" placeholder="Describe the issue, when it started, and anything management should know." required="" rows="5"></textarea></label>
+<fieldset class="service-entry-permission"><legend>Permission to Enter</legend><label><input name="permissionToEnter" type="checkbox" value="yes"/><span>I give management permission to enter my suite to address this request.</span></label><p>Leave unchecked if management should contact you to arrange access.</p></fieldset>
+<div class="service-upload"><h3>Add Attachments <span>(Optional)</span></h3><p id="service-upload-help">Add pictures or documents. Up to 5 files, 10 MB each. Images, PDF, Word, or text files.</p><input accept="image/*,.pdf,.doc,.docx,.txt" hidden="" id="service-files" multiple="" type="file"/><button aria-describedby="service-upload-help" class="button outline" id="service-upload-button" type="button"><i data-icon="paperclip"></i>Upload files</button><ul aria-label="Attached files" id="service-pending-files"></ul><p id="service-file-status" role="status"></p></div>
+<div class="service-form-actions"><button class="button outline" id="service-cancel" type="button">Cancel</button><button class="button service-primary" type="submit">Send <i data-icon="arrow"></i></button></div>
+</form>
+</section>
+<section aria-label="Your service requests" class="page-panel service-panel" id="maintenance-list">
+<div class="sr-card-header">
+<h2>Service Requests</h2>
+<div class="service-toolbar">
+<label class="service-search"><i data-icon="search"></i><input aria-label="Filter service requests" autocomplete="off" id="service-search" placeholder="Filter requests…" type="search"/></label>
+<label class="service-filter"><span>Status</span><select aria-label="Filter service requests by status" id="service-status"><option value="all">All</option><option value="open">Open</option><option value="completed">Completed</option></select></label>
+<div class="service-controls"><button class="button service-primary" id="service-new" type="button"><i data-icon="wrench"></i>New request</button></div>
+</div>
+</div>
+<div aria-hidden="true" class="service-columns"><span>Request</span><span>Location</span><span>Submitted</span><span>Status</span><span></span></div>
+<div id="maintenance-rows"></div>
+<div class="service-empty" hidden="" id="maintenance-empty"><i data-icon="wrench"></i><h2>No service requests yet</h2><p>Use New request to tell us what needs attention.</p></div>
+<p class="service-count" id="service-count" role="status"></p>
+</section>
+</div>
+<footer class="page-footer">
+<span>MySuite ? Concierge portal.</span>
+<button data-action="help" type="button">Need a hand?</button>
+</footer>
+</main>
+<dialog id="modal">
+<div class="dialog-top">
+<p class="eyebrow">MYSUITE</p>
+<button aria-label="Close dialog" class="icon-button" data-action="close-modal" type="button">
+<i data-icon="close"></i>
+</button>
+</div>
+<h2 id="modal-title"></h2>
+<div id="modal-body"></div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+</body>
+</html>

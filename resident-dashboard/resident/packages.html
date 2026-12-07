@@ -13,22 +13,23 @@
   <link href="../shared/base.css?v=695979e8e412" rel="stylesheet"/>
   <link href="home-fonts.css?v=a29019b07f42" rel="stylesheet"/>
   <link href="home-dashboard.css?v=31481a3b5af7" rel="stylesheet"/>
-  <link href="home-topbar.css?v=title-align-1" rel="stylesheet"/>
+  <link href="home-topbar.css?v=title-align-2" rel="stylesheet"/>
   <link href="home-dark-mode.css?v=d929640f6459" rel="stylesheet"/>
   <link href="resident-supplied-logo.css?v=cc2687299f4b" rel="stylesheet"/>
   <link href="home-fit-overview.css?v=a54a2b9e8d12" rel="stylesheet"/>
   <link href="home-priority.css?v=booking-layout-switch-32" rel="stylesheet"/>
-  <link href="pages.css?v=5" rel="stylesheet"/>
+  <link href="pages.css?v=7" rel="stylesheet"/>
+  <link href="packages.css?v=9" rel="stylesheet"/>
   <script defer src="../shared/icons.js?v=1849b2733794"></script>
   <script defer src="../shared/utils.js?v=4e85d6218aa8"></script>
   <script defer src="../shared/mockdata.js?v=active-fob-numbers-23"></script>
-  <script defer src="packages-data.js?v=1"></script>
-  <script defer src="packages-page.js?v=1"></script>
+  <script defer src="packages-data.js?v=5"></script>
+  <script defer src="packages-page.js?v=11"></script>
   <script defer src="page-common.js?v=2"></script>
-  <script defer src="home-topbar.js?v=events-page-1"></script>
+  <script defer src="home-topbar.js?v=account-clean-3"></script>
   <script defer src="resident-supplied-logo.js?v=da567e51a7c7"></script>
  </head>
- <body class="sidebar-merge resident-sidebar" data-dashboard-card-layout="" data-sidebar-palette="original-cream" data-time="afternoon" data-portal-role="resident" data-breadcrumb="Packages">
+ <body class="sidebar-merge resident-sidebar" data-dashboard-card-layout="" data-sidebar-palette="original-cream" data-time="afternoon" data-portal-role="resident" data-breadcrumb="Packages" data-topbar-search="field">
   <button aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation" class="mobile-toggle icon-button" data-action="menu">
    <i data-icon="menu"></i>
   </button>
@@ -43,6 +44,18 @@
      <i data-icon="home">
      </i>
      Home
+    </a>
+    <a class="nav-item" href="my-account.html">
+     <i data-icon="users"></i>
+     My Account
+    </a>
+    <a class="nav-item" href="payments.html">
+     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 10h20M6 15h4"/></svg>
+     Payments
+    </a>
+    <a class="nav-item" href="documents.html">
+     <i data-icon="file"></i>
+     Documents
     </a>
     <p class="nav-group">
      Your building
@@ -73,35 +86,17 @@
     <a class="nav-item" href="amenities.html">
      <i data-icon="pool">
      </i>
-     Amenities
+     Amenity Bookings
     </a>
-    <a class="nav-item" href="elevator-bookings.html">
-     <i data-icon="elevator">
-     </i>
-     Book elevator
-    </a>
-    <a class="nav-item" href="maintenance.html">
+    <a class="nav-item" href="service-requests.html">
      <i data-icon="wrench">
      </i>
-     Maintenance
+     Service Requests
     </a>
     <a class="nav-item" href="long-term-absence.html">
      <i data-icon="suitcase">
      </i>
-     Long-term absence
-    </a>
-    <p class="nav-group">
-     Records
-    </p>
-    <a class="nav-item" href="incident-report.html">
-     <i data-icon="alert">
-     </i>
-     Incident Reports
-    </a>
-    <a class="nav-item" href="daily-log.html">
-     <i data-icon="clipboard">
-     </i>
-     Activity Log
+     Long-Term Absence
     </a>
 
    </nav>
@@ -113,20 +108,31 @@
    </div>
   </aside>
   <main>
-   <div class="page-shell">
+   <div class="page-shell packages-layout">
     <header class="page-header">
      <div>
       <h1>Packages</h1>
-      <p class="welcome-note">Track packages waiting for your suite and recent deliveries.</p>
      </div>
     </header>
-    <div class="page-tabs" role="tablist" aria-label="Package status">
-     <button type="button" role="tab" aria-selected="true" data-pkg-tab="pending">Pending <span data-tab-count>0</span></button>
-     <button type="button" role="tab" aria-selected="false" data-pkg-tab="history" tabindex="-1">History <span data-tab-count>0</span></button>
-    </div>
-    <section class="page-panel">
-     <div id="package-list" class="package-list page-list"></div>
-     <p id="package-empty" class="page-empty" hidden>No packages in this list.</p>
+    <section class="page-panel packages-panel" aria-label="Packages">
+     <div class="packages-toolbar">
+      <label class="packages-search"><i data-icon="search"></i><input id="package-search" type="search" aria-label="Search packages" placeholder="Search carrier or tracking number" autocomplete="off"></label>
+      <div class="packages-controls">
+       <label class="packages-select"><span>Sort by</span><select id="package-sort" aria-label="Sort packages"><option value="newest">Newest received</option><option value="oldest">Oldest received</option><option value="carrier">Carrier A–Z</option></select></label>
+       <label class="packages-select"><span>Status</span><select id="package-status" aria-label="Filter packages by status"><option value="all">All packages</option><option value="pending">Awaiting pickup</option><option value="picked-up">Picked up</option><option value="delivered">Delivered</option></select></label>
+      </div>
+     </div>
+     <div class="packages-columns" aria-hidden="true"><span>Ref. number</span><span>Resident</span><span>Package</span><span>Received</span><span>Status</span></div>
+     <div id="package-list" class="packages-records"></div>
+     <div id="package-pagination" class="packages-pagination" hidden>
+      <p id="package-range" role="status"></p>
+      <nav aria-label="Package pages">
+       <button id="package-prev" type="button" aria-label="Previous page">Previous</button>
+       <div id="package-pages" class="packages-page-numbers"></div>
+       <button id="package-next" type="button" aria-label="Next page">Next</button>
+      </nav>
+     </div>
+     <div id="package-empty" class="packages-empty" hidden><span class="packages-empty-icon" aria-hidden="true"><i data-icon="package"></i></span><h3 id="package-empty-title">No packages yet</h3><p id="package-empty-note">Packages for your suite will appear here when they arrive.</p></div>
     </section>
    </div>
    <footer class="page-footer">

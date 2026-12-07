@@ -1,0 +1,10 @@
+const fs = require('fs');
+let js = fs.readFileSync('resident/documents.js', 'utf8');
+const from = '<section class="drive-section" aria-label="Folders"><h2>Folders</h2>\n        <div class="drive-folders">${FOLDERS.map(folderCard)';
+if (!js.includes(from)) throw new Error('Missing root Folders heading');
+js = js.replace(from, () => '<section class="drive-section" aria-label="File Library"><h2>File Library</h2>\n        <div class="drive-folders">${FOLDERS.map(folderCard)');
+fs.writeFileSync('resident/documents.js', js, 'utf8');
+let html = fs.readFileSync('resident/documents.html', 'utf8');
+html = html.replace('documents.js?v=5', 'documents.js?v=6');
+fs.writeFileSync('resident/documents.html', html, 'utf8');
+console.log('ok');

@@ -1,6 +1,6 @@
 # Resident dashboard
 
-Standalone MySuite resident portal for condominium updates — home overview plus every sidebar page: community updates, packages, contact directory, amenities, elevator bookings, maintenance, long-term absence, incident reports, and the activity log.
+Standalone MySuite resident portal for condominium updates, with Home, My Account, Payments, Documents, Community Updates, Events, Packages, Contact Directory, Amenity Bookings, Service Requests, and Long-Term Absence.
 
 Open a terminal in this folder and run:
 

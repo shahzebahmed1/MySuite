@@ -1,6 +1,13 @@
 /* Simplified resident amenities booking UI. Requires amenities-data.js. */
 (function initAmenitiesPage() {
   let tab = 'book';
+  const viewButton = document.querySelector('#amenity-view-bookings');
+  const calendarButton = document.querySelector('#amenity-view-calendar');
+  const backButton = document.createElement('button');
+  backButton.type = 'button';
+  backButton.className = 'amenity-back';
+  backButton.hidden = true;
+  backButton.innerHTML = '<i data-icon="left"></i>Back to Amenity Bookings';
   const form = document.querySelector('#amenity-form');
   const formError = document.querySelector('#amenity-form-error');
   const pageError = document.querySelector('#amenity-page-error');
@@ -37,7 +44,8 @@
         .filter(row => !owned.some(item => item.id === row.id));
       return [...owned, ...demos].sort((a, b) => {
         const activeOrder = Number(amenityBookingIsUpcoming(b)) - Number(amenityBookingIsUpcoming(a));
-        return activeOrder || `${a.date}T${a.startTime}`.localeCompare(`${b.date}T${b.startTime}`);
+        const dateOrder = `${a.date}T${a.startTime}`.localeCompare(`${b.date}T${b.startTime}`);
+        return activeOrder || (amenityBookingIsUpcoming(a) ? dateOrder : -dateOrder);
       });
     } catch (error) {
       showError(pageError, error.message || 'Could not load bookings.');
@@ -47,37 +55,38 @@
 
   function render() {
     const all = bookings();
-    const active = all.filter(row => amenityBookingIsUpcoming(row));
-    const past = all.filter(row => !amenityBookingIsUpcoming(row));
-    document.querySelectorAll('[data-amenity-tab]').forEach(button => {
-      const selected = button.dataset.amenityTab === tab;
-      button.setAttribute('aria-selected', String(selected));
-      button.tabIndex = selected ? 0 : -1;
-      const count = button.querySelector('[data-tab-count]');
-      if (count) count.textContent = button.dataset.amenityTab === 'active' ? active.length : past.length;
-    });
+    viewButton.hidden = tab !== 'book';
+    calendarButton.hidden = tab === 'calendar';
+    backButton.hidden = tab === 'book';
+    const heading = document.querySelector('.topbar-page-copy h1');
+    const description = document.querySelector('.topbar-page-note');
+    if (heading) heading.textContent = tab === 'book' ? 'Amenity Bookings' : tab === 'mine' ? 'My Bookings' : 'Building Bookings';
+    if (description) description.hidden = tab !== 'book';
     document.querySelector('#amenity-book-panel').hidden = tab !== 'book';
     const listPanel = document.querySelector('#amenity-list-panel');
-    listPanel.hidden = tab === 'book';
+    listPanel.hidden = tab !== 'mine';
+    document.querySelector('#amenity-calendar-panel').hidden = tab !== 'calendar';
+    if (tab === 'calendar') { document.dispatchEvent(new Event('amenity:calendar-open')); return; }
     if (tab === 'book') return;
 
-    const rows = tab === 'active' ? active : past;
-    document.querySelector('#amenity-list-title').textContent = tab === 'active' ? 'Active bookings' : 'Past bookings';
+    const rows = all;
     const list = document.querySelector('#amenity-list');
     const empty = document.querySelector('#amenity-empty');
     if (!rows.length) {
       list.innerHTML = '';
       empty.hidden = false;
-      empty.textContent = tab === 'active' ? 'You have no upcoming amenity bookings.' : 'No past bookings yet.';
+      empty.textContent = 'Your amenity bookings will appear here.';
       return;
     }
     empty.hidden = true;
     list.innerHTML = rows.map(row => {
       const name = BOOKABLE_AMENITIES[row.amenity]?.name || row.amenity;
       const when = `${formatDate(row.date)} · ${formatTime(row.startTime)} – ${formatTime(row.endTime)}`;
-      const cancel = tab === 'active' && !row.demo
+      const upcoming = amenityBookingIsUpcoming(row);
+      const label = row.status === 'cancelled' ? 'Cancelled' : upcoming ? 'Upcoming' : 'Completed';
+      const cancel = upcoming && !row.demo
         ? `<button class="button outline compact" type="button" data-cancel-amenity="${escape(row.id)}">Cancel</button>`
-        : `<span class="page-pill ${row.status === 'cancelled' ? 'is-pending' : 'is-done'}">${escape(row.status || 'confirmed')}</span>`;
+        : `<span class="page-pill ${row.status === 'cancelled' ? 'is-pending' : 'is-done'}">${escape(label)}</span>`;
       return `<article class="page-row">
         <div><strong>${escape(name)}</strong><span>${escape(when)}</span>${row.notes ? `<small>${escape(row.notes)}</small>` : ''}</div>
         ${cancel}
@@ -94,7 +103,7 @@
       form.reset();
       const date = form.elements.namedItem('date');
       if (date) date.value = amenityNowParts().date;
-      tab = 'active';
+      tab = 'mine';
       render();
       toast('Amenity booked.');
       renderIcons(document.querySelector('#amenity-list'));
@@ -104,12 +113,6 @@
   });
 
   document.addEventListener('click', event => {
-    const tabButton = event.target.closest('[data-amenity-tab]');
-    if (tabButton) {
-      tab = tabButton.dataset.amenityTab;
-      render();
-      return;
-    }
     const cancel = event.target.closest('[data-cancel-amenity]');
     if (!cancel) return;
     try {
@@ -121,10 +124,23 @@
     }
   });
 
+  viewButton.addEventListener('click', () => { tab = 'mine'; render(); backButton.focus(); });
+  calendarButton.addEventListener('click', () => { tab = 'calendar'; render(); backButton.focus(); });
+  backButton.addEventListener('click', () => { tab = 'book'; render(); viewButton.focus(); });
+  document.addEventListener('DOMContentLoaded', () => {
+    const heading = document.querySelector('.topbar-page-copy h1');
+    if (!heading) return;
+    const row = document.createElement('div'); row.className = 'amenity-heading-row';
+    const actions = document.createElement('div'); actions.className = 'amenity-heading-actions';
+    heading.before(backButton, row); row.append(heading, actions); actions.append(calendarButton, viewButton);
+    renderIcons(backButton);
+    render();
+  });
   const dateInput = form?.elements.namedItem('date');
   if (dateInput && !dateInput.value) {
     try { dateInput.value = amenityNowParts().date; dateInput.min = amenityNowParts().date; } catch { /* ignore */ }
   }
   render();
   renderIcons(document.querySelector('#amenity-book-panel'));
+  window.addEventListener('storage', event => { if (!event.key || event.key === AMENITY_STORAGE_KEY) render(); });
 })();

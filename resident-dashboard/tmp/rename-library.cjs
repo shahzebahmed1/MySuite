@@ -1,0 +1,10 @@
+const fs = require('fs');
+let js = fs.readFileSync('resident/documents.js', 'utf8');
+const swap = (from, to) => { if (!js.includes(from)) throw new Error('Missing: ' + from); js = js.replace(from, () => to); };
+swap('<span>Documents</span></button>', '<span>File Library</span></button>');
+swap('data-nav="root">Documents</button>', 'data-nav="root">File Library</button>');
+fs.writeFileSync('resident/documents.js', js, 'utf8');
+let html = fs.readFileSync('resident/documents.html', 'utf8');
+html = html.replace('placeholder="Search in Documents"', 'placeholder="Search in File Library"').replace('documents.js?v=4', 'documents.js?v=5');
+fs.writeFileSync('resident/documents.html', html, 'utf8');
+console.log('ok');

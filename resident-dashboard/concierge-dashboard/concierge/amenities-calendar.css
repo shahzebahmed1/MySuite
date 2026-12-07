@@ -1,0 +1,53 @@
+.amenities-layout [hidden] { display: none !important; }
+.amenity-calendar-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 22px; }
+.amenity-month-navigation { display: flex; align-items: center; gap: 10px; }
+body.sidebar-merge .amenity-month-navigation h2 { margin: 0; min-width: 160px; text-align: center; font-size: 20px; }
+.amenity-month-navigation button { display: inline-flex; justify-content: center; align-items: center; min-width: 34px; min-height: 34px; border: 0; border-radius: 50%; background: var(--home-action); color: #fff; padding: 8px; cursor: pointer; font: inherit; font-size: 13px; }
+.amenity-month-navigation button:hover { background: var(--home-action-hover); }
+.amenity-month-navigation svg { width: 16px; height: 16px; }
+#amenity-calendar-today { margin-left: 6px; padding: 7px 13px; border: 1px solid var(--home-line); border-radius: 999px; background: var(--home-surface); color: var(--home-ink); }
+.amenity-calendar-filter { display: flex; align-items: center; gap: 10px; padding: 0 12px; min-height: 40px; border: 1px solid var(--home-line); border-radius: 12px; font-size: 12px; color: var(--home-muted); }
+.amenity-calendar-filter select { max-width: 200px; min-height: 38px; border: 0; background-color: transparent; color: var(--home-ink); font: inherit; font-size: 13px; }
+.amenity-calendar-filter option { background: var(--home-surface); color: var(--home-ink); }
+.amenity-calendar-layout { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 24px; align-items: start; }
+.amenity-month-board { min-width: 0; }
+.amenity-calendar-weekdays, .amenity-calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.amenity-calendar-weekdays span { padding: 8px; color: var(--home-muted); font-size: 11px; font-weight: 600; text-transform: uppercase; }
+.amenity-calendar-grid { border-top: 1px solid var(--home-line); border-left: 1px solid var(--home-line); }
+.amenity-calendar-day { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 112px; padding: 8px; border: 0; border-right: 1px solid var(--home-line); border-bottom: 1px solid var(--home-line); border-radius: 0; background: var(--home-surface); color: var(--home-ink); font: inherit; text-align: left; cursor: pointer; }
+.amenity-calendar-day.is-outside { background: var(--resident-canvas); color: var(--home-muted); }
+.amenity-calendar-day:hover { background: var(--home-icon-tint); }
+.amenity-calendar-day[aria-pressed="true"] { outline: 2px solid var(--home-action); outline-offset: -2px; }
+.amenity-day-number { display: grid; place-items: center; align-self: flex-end; min-width: 24px; height: 24px; border-radius: 50%; font-size: 12px; font-variant-numeric: tabular-nums; }
+.is-today .amenity-day-number { background: var(--home-action); color: #fff; }
+.amenity-day-summary { display: grid; gap: 4px; min-width: 0; width: 100%; }
+.amenity-calendar-chip { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; border-radius: 5px; padding: 3px 5px; background: var(--home-action); color: #fff; font-size: 11px; line-height: 1.4; }
+.amenity-calendar-more { color: var(--home-muted); font-size: 11px; }
+.amenity-mobile-count { display: none; }
+.amenity-day-agenda { min-width: 0; padding-left: 24px; border-left: 1px solid var(--home-line); }
+body.sidebar-merge .amenity-day-agenda h2 { margin: 4px 0 6px; font-size: 18px; }
+#amenity-day-count { margin: 0 0 18px; color: var(--home-muted); font-size: 12px; }
+#amenity-day-bookings { max-height: 540px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--home-line) transparent; }
+.amenity-agenda-booking { display: grid; gap: 6px; padding: 14px 0; border-top: 1px solid var(--home-line); }
+.amenity-agenda-booking strong { font-size: 14px; font-weight: 550; }
+.amenity-agenda-booking span, .amenity-calendar-empty { color: var(--home-muted); font-size: 13px; line-height: 1.6; }
+.amenity-calendar-empty { margin: 0; }
+#amenity-calendar-panel :is(button, select):focus-visible { outline: 2px solid var(--home-action); outline-offset: 2px; }
+@media (max-width: 1200px) {
+ .amenity-calendar-layout { grid-template-columns: minmax(0, 1fr); }
+ .amenity-day-agenda { padding: 20px 0 0; border-left: 0; border-top: 1px solid var(--home-line); }
+ #amenity-day-bookings { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0 24px; }
+}
+@media (max-width: 600px) {
+ body.sidebar-merge #amenity-calendar-panel { padding: 18px 14px; }
+ .amenity-calendar-toolbar { gap: 12px; }
+ .amenity-month-navigation { width: 100%; justify-content: space-between; gap: 6px; }
+ body.sidebar-merge .amenity-month-navigation h2 { min-width: 0; font-size: 18px; }
+ .amenity-calendar-filter { width: 100%; justify-content: space-between; }
+ .amenity-calendar-weekdays span { padding: 8px 2px; text-align: center; font-size: 11px; }
+ .amenity-calendar-day { min-height: 68px; padding: 5px 3px; align-items: center; gap: 4px; }
+ .amenity-day-number { align-self: center; }
+ .amenity-day-summary { display: none; }
+ .amenity-mobile-count { display: block; color: var(--home-muted); font-size: 11px; }
+ #amenity-day-bookings { grid-template-columns: minmax(0, 1fr); max-height: 360px; }
+}

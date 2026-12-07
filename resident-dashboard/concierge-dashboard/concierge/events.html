@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<meta content="#fafafa" name="theme-color"/>
+<title>Calendar</title>
+<script src="resident-shared-appearance.js?v=0fdedfdc440c"></script>
+<script src="home-preferences.js?v=1dd02be985e0"></script>
+<script src="home-dark-mode.js?v=ca07c703d137"></script>
+<script src="home-start-position.js?v=9f5832c5b76d"></script>
+<link href="../shared/tokens.css?v=e0df8a2e8a54" rel="stylesheet"/>
+<link href="../shared/base.css?v=8f3175ec7854" rel="stylesheet"/>
+<link href="home-fonts.css?v=a29019b07f42" rel="stylesheet"/>
+<link href="home-dashboard.css?v=486b424d87f3" rel="stylesheet"/>
+<link href="home-topbar.css?v=1343b612c745" rel="stylesheet"/>
+<link href="home-dark-mode.css?v=19d2b3cb4554" rel="stylesheet"/>
+<link href="resident-supplied-logo.css?v=d154157c2083" rel="stylesheet"/>
+<link href="home-fit-overview.css?v=a54a2b9e8d12" rel="stylesheet"/>
+<link href="home-priority.css?v=5b8830fae105" rel="stylesheet"/>
+<link href="pages.css?v=10a58fc910e0" rel="stylesheet"/>
+<link href="events.css?v=c2a77c7243ab" rel="stylesheet"/>
+<link href="announcements.css?v=9d36034de9b5" rel="stylesheet"/>
+<script defer="" src="../shared/icons.js?v=40fed30b4c5a"></script>
+<script defer="" src="../shared/utils.js?v=4e85d6218aa8"></script>
+<script defer="" src="../shared/mockdata.js?v=7bbd32195581"></script><script defer="" src="concierge-context.js?v=218443f71a88"></script>
+<script defer="" src="announcements-data.js?v=1bccae329192"></script>
+<script defer="" src="events-page.js?v=7cf290c55554"></script>
+<script defer="" src="page-common.js?v=3addc7205c58"></script>
+<script defer="" src="home-topbar.js?v=eb949dfeaff8"></script>
+<script defer="" src="resident-supplied-logo.js?v=7dfe53c549b0"></script>
+<link href="concierge-context.css?v=ba3dde6c9646" rel="stylesheet"/></head>
+<body class="sidebar-merge resident-sidebar" data-breadcrumb="Calendar" data-dashboard-card-layout="" data-portal-role="concierge" data-sidebar-palette="original-cream" data-time="afternoon" data-topbar-search="field">
+<button aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation" class="mobile-toggle icon-button" data-action="menu">
+<i data-icon="menu"></i>
+</button>
+<div class="scrim" data-action="close-menu"></div>
+<aside aria-label="Main navigation" class="sidebar" id="sidebar">
+<a class="brand" href="./">
+    MySuite
+    <span class="brand-dot">.</span>
+</a>
+<nav><a class="nav-item" href="./"><i data-icon="home"></i> Home</a><a class="nav-item" href="contact-directory.html"><i data-icon="users"></i> Contact Directory</a><a class="nav-item" href="packages.html"><i data-icon="package"></i> Packages</a><a class="nav-item" href="daily-log.html"><i data-icon="clipboard"></i> Activity Log</a><a class="nav-item" href="announcements.html"><i data-icon="megaphone"></i> Announcements</a><a aria-current="page" class="nav-item active" href="events.html"><i data-icon="calendar"></i> Calendar</a><a class="nav-item" href="amenities.html"><i data-icon="pool"></i> Amenity Bookings</a><a class="nav-item" href="service-requests.html"><i data-icon="wrench"></i> Maintenance Requests</a><a class="nav-item" href="long-term-absence.html"><i data-icon="suitcase"></i> Long-Term Absence</a><a class="nav-item" href="documents.html"><i data-icon="file"></i> Documents</a></nav>
+<div class="sidebar-bottom">
+<a class="logout" href="../">
+<i data-icon="logout"></i>
+     Log out
+    </a>
+</div>
+</aside>
+<main>
+<div class="page-shell events-layout">
+<div class="events-body">
+<section aria-label="Events" class="page-panel events-calendar-card">
+<div class="events-cal-toolbar" id="events-cal-toolbar">
+<div aria-label="Events views" class="events-view-switch events-mode-switch" role="tablist">
+<button aria-selected="true" data-events-mode="calendar" role="tab" type="button">Calendar View</button>
+<button aria-selected="false" data-events-mode="list" role="tab" tabindex="-1" type="button">List View</button>
+</div>
+<div class="events-cal-heading" id="events-cal-nav">
+<button aria-label="Previous" data-cal-nav="prev" type="button"><i data-icon="left"></i></button>
+<h2 id="events-calendar-label">Month</h2>
+<button aria-label="Next" data-cal-nav="next" type="button"><i data-icon="chevron"></i></button>
+</div>
+<div aria-label="Calendar range" class="events-view-switch" id="events-range-switch" role="tablist">
+<button aria-selected="true" data-events-range="month" role="tab" type="button">Month</button>
+<button aria-selected="false" data-events-range="week" role="tab" tabindex="-1" type="button">Week</button>
+<button aria-selected="false" data-events-range="day" role="tab" tabindex="-1" type="button">Day</button>
+</div>
+</div>
+<div id="events-calendar-panel">
+<div aria-hidden="true" class="events-cal-weekdays" id="events-cal-weekdays">
+<span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+</div>
+<div class="events-cal-grid is-month" id="events-calendar-grid"></div>
+</div>
+<div hidden="" id="events-list-panel">
+<div class="announcement-list" id="events-list"></div>
+<p class="events-empty" hidden="" id="events-empty">No events in this month.</p>
+</div>
+</section>
+<aside aria-labelledby="events-coming-up-title" class="page-panel events-coming-up">
+<h2 id="events-coming-up-title">Coming up</h2>
+<ul class="events-coming-list" id="events-coming-list"></ul>
+</aside>
+</div>
+</div>
+<footer class="page-footer">
+<span>MySuite ? Concierge portal.</span>
+<button data-action="help" type="button">Need a hand?</button>
+</footer>
+</main>
+<dialog id="modal">
+<div class="dialog-top">
+<p class="eyebrow">MYSUITE</p>
+<button aria-label="Close dialog" class="icon-button" data-action="close-modal" type="button">
+<i data-icon="close"></i>
+</button>
+</div>
+<h2 id="modal-title"></h2>
+<div id="modal-body"></div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+</body>
+</html>

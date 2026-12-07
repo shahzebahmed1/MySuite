@@ -232,10 +232,10 @@ document.addEventListener('visibilitychange', () => {
   if (!listEl) return;
   const requests = forResidentSuite(sortMaintenanceNewestFirst(getMaintenance()));
   const completed = requests.find(item => item.status === 'completed');
-  const items = [...requests.filter(item => item.status === 'pending').slice(0, 2), completed].filter(Boolean);
+  const items = [...requests.filter(item => item.status !== 'completed').slice(0, 2), completed].filter(Boolean);
   if (viewAll) viewAll.textContent = `View All (${requests.length})`;
   if (items.length === 0) {
-    listEl.innerHTML = '<p class="muted" style="padding:12px 0 0">No maintenance requests for your suite.</p>';
+    listEl.innerHTML = '<p class="muted" style="padding:12px 0 0">No service requests for your suite.</p>';
     return;
   }
   listEl.innerHTML = items.map(item => `
@@ -244,7 +244,7 @@ document.addEventListener('visibilitychange', () => {
         <strong>${escapeAnnouncementHtml(maintenanceSummary(item))}</strong>
         <span class="queue-issue">${escapeAnnouncementHtml(item.note || '')}</span>
         <small class="queue-suite">Suite ${escapeAnnouncementHtml(String(item.suite))}</small>
-        <span class="maintenance-status ${item.status === 'completed' ? 'is-completed' : 'is-pending'}">${item.status === 'completed' ? 'Completed' : 'Pending'}</span>
+        <span class="maintenance-status ${item.status === 'completed' ? 'is-completed' : 'is-pending'}">${item.status === 'completed' ? 'Completed' : item.status === 'in-progress' ? 'In progress' : 'Submitted'}</span>
       </span>
     </button>`).join('');
 })();
@@ -299,7 +299,7 @@ document.addEventListener('click', event => {
     if (item) {
       const when = formatMaintenanceWhen(item.reportedAt);
       const note = item.note ? `<p>${item.note}</p>` : '';
-      openModal(maintenanceSummary(item), `<div class="dialog-info">${item.suite}${when ? ` · ${when}` : ''}</div>${note}<p><a class="button compact" href="maintenance.html">Open maintenance</a></p>`);
+      openModal(maintenanceSummary(item), `<div class="dialog-info">${item.suite}${when ? ` · ${when}` : ''}</div>${note}<p><a class="button compact" href="service-requests.html">Open Service Requests</a></p>`);
     }
     return;
   }

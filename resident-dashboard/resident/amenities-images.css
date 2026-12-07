@@ -1,0 +1,31 @@
+/* Local building photos retain the resident portal's card styling. */
+body.sidebar-merge .page-shell.amenities-layout { max-width: none; }
+body.sidebar-merge .amenity-choices { grid-template-columns: repeat(4, minmax(0, 210px)); gap: 12px; }
+.amenity-heading-row { display: flex; align-items: center; gap: 16px; width: 100%; min-width: 0; }
+.amenity-heading-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.amenity-heading-actions [hidden] { display: none; }
+body.sidebar-merge :is(.amenity-calendar-button, .amenity-bookings-button) { min-height: 34px; padding: 6px 14px; border: 1px solid #2584fb; border-radius: 999px; background: #2584fb; color: #fff; font-size: 13px; font-weight: 600; box-shadow: none; }
+.amenity-calendar-button svg { width: 16px; height: 16px; }
+body.sidebar-merge :is(.amenity-calendar-button, .amenity-bookings-button):hover { border-color: #1a6fe0; background: #1a6fe0; }
+.amenity-back { display: inline-flex; align-items: center; gap: 5px; margin: 0 0 8px; padding: 0; border: 0; background: transparent; color: var(--home-action); font: inherit; font-size: 13px; cursor: pointer; }
+.amenity-back svg { width: 16px; height: 16px; }
+.amenity-back[hidden], #amenity-view-bookings[hidden] { display: none; }
+.amenity-back:focus-visible { outline: 2px solid var(--home-action); outline-offset: 3px; }
+.amenity-bookings-button { flex-shrink: 0; }
+.amenity-bookings-button:focus-visible { outline: 2px solid var(--home-action); outline-offset: 3px; }
+body.sidebar-merge .amenity-choices .amenity-choice { display: flex; flex-direction: column; gap: 0; min-width: 0; padding: 0; overflow: hidden; background: var(--home-surface); }
+.amenity-photo { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.amenity-photo-copy { display: grid; gap: 4px; padding: 10px 12px; }
+body.sidebar-merge .amenity-choices .amenity-choice input { position: absolute; top: 12px; right: 12px; width: 18px; height: 18px; min-height: 18px; margin: 0; padding: 0; opacity: 1; pointer-events: auto; accent-color: var(--home-action); cursor: pointer; }
+body.sidebar-merge .amenity-choices .amenity-choice:has(input:focus-visible) { outline: 2px solid var(--home-action); outline-offset: 3px; }
+@media (max-width: 1100px) {
+ body.sidebar-merge .amenity-choices { grid-template-columns: repeat(2, minmax(0, 210px)); }
+}
+@media (max-width: 600px) {
+ .amenity-heading-row { flex-wrap: wrap; gap: 12px; }
+ body.sidebar-merge .amenity-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+ .amenity-photo-copy { padding: 10px; }
+}
+@media (max-width: 360px) {
+ body.sidebar-merge .amenity-choices { grid-template-columns: minmax(0, 1fr); }
+}

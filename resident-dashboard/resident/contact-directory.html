@@ -13,23 +13,25 @@
   <link href="../shared/base.css?v=695979e8e412" rel="stylesheet"/>
   <link href="home-fonts.css?v=a29019b07f42" rel="stylesheet"/>
   <link href="home-dashboard.css?v=31481a3b5af7" rel="stylesheet"/>
-  <link href="home-topbar.css?v=title-align-1" rel="stylesheet"/>
+  <link href="home-topbar.css?v=title-align-2" rel="stylesheet"/>
   <link href="home-dark-mode.css?v=d929640f6459" rel="stylesheet"/>
   <link href="resident-supplied-logo.css?v=cc2687299f4b" rel="stylesheet"/>
   <link href="home-fit-overview.css?v=a54a2b9e8d12" rel="stylesheet"/>
   <link href="home-priority.css?v=booking-layout-switch-32" rel="stylesheet"/>
   <link href="pages.css?v=5" rel="stylesheet"/>
   <link href="../shared/contact-directory.css?v=2" rel="stylesheet"/>
+  <link href="contact-directory.css?v=9" rel="stylesheet"/>
   <script defer src="../shared/icons.js?v=1849b2733794"></script>
   <script defer src="../shared/utils.js?v=4e85d6218aa8"></script>
   <script defer src="../shared/mockdata.js?v=active-fob-numbers-23"></script>
   <script defer src="../shared/contact-directory-data.js?v=1"></script>
-  <script defer src="../shared/contact-directory-app.js?v=1"></script>
+  <script defer src="contact-directory.js?v=2"></script>
+  <script defer src="../shared/contact-directory-app.js?v=3"></script>
   <script defer src="page-common.js?v=2"></script>
-  <script defer src="home-topbar.js?v=events-page-1"></script>
+  <script defer src="home-topbar.js?v=account-clean-2"></script>
   <script defer src="resident-supplied-logo.js?v=da567e51a7c7"></script>
  </head>
- <body class="sidebar-merge resident-sidebar" data-dashboard-card-layout="" data-sidebar-palette="original-cream" data-time="afternoon" data-portal-role="resident" data-breadcrumb="Contact directory">
+ <body class="sidebar-merge resident-sidebar" data-dashboard-card-layout="" data-sidebar-palette="original-cream" data-time="afternoon" data-portal-role="resident" data-breadcrumb="Contact directory" data-topbar-search="field">
   <button aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation" class="mobile-toggle icon-button" data-action="menu">
    <i data-icon="menu"></i>
   </button>
@@ -44,6 +46,18 @@
      <i data-icon="home">
      </i>
      Home
+    </a>
+    <a class="nav-item" href="my-account.html">
+     <i data-icon="users"></i>
+     My Account
+    </a>
+    <a class="nav-item" href="payments.html">
+     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 10h20M6 15h4"/></svg>
+     Payments
+    </a>
+    <a class="nav-item" href="documents.html">
+     <i data-icon="file"></i>
+     Documents
     </a>
     <p class="nav-group">
      Your building
@@ -74,35 +88,17 @@
     <a class="nav-item" href="amenities.html">
      <i data-icon="pool">
      </i>
-     Amenities
+     Amenity Bookings
     </a>
-    <a class="nav-item" href="elevator-bookings.html">
-     <i data-icon="elevator">
-     </i>
-     Book elevator
-    </a>
-    <a class="nav-item" href="maintenance.html">
+    <a class="nav-item" href="service-requests.html">
      <i data-icon="wrench">
      </i>
-     Maintenance
+     Service Requests
     </a>
     <a class="nav-item" href="long-term-absence.html">
      <i data-icon="suitcase">
      </i>
-     Long-term absence
-    </a>
-    <p class="nav-group">
-     Records
-    </p>
-    <a class="nav-item" href="incident-report.html">
-     <i data-icon="alert">
-     </i>
-     Incident Reports
-    </a>
-    <a class="nav-item" href="daily-log.html">
-     <i data-icon="clipboard">
-     </i>
-     Activity Log
+     Long-Term Absence
     </a>
 
    </nav>
@@ -119,33 +115,27 @@
      <header class="page-header dir-page-header">
       <div>
        <h1>Contact directory</h1>
-       <p class="welcome-note">Find building contacts and approved contractors. Resident contact details are private.</p>
       </div>
      </header>
      <div class="dir-tabs" role="tablist">
       <button type="button" class="dir-tab active" role="tab" aria-selected="true" data-tab="building">Building contacts</button>
       <button type="button" class="dir-tab" role="tab" aria-selected="false" data-tab="contractors">Approved contractors</button>
      </div>
-     <div class="dir-toolbar">
-      <label class="dir-search">
-       <i data-icon="search"></i>
-       <input id="dir-search" type="search" placeholder="Search name, trade or phone" autocomplete="off">
-      </label>
+     <div id="dir-browser" class="dir-browser">
+      <div class="dir-list-pane">
+       <div class="dir-toolbar">
+        <label class="dir-search">
+         <i data-icon="search"></i>
+         <input id="dir-search" type="search" aria-label="Search contacts" placeholder="Search name, trade, phone or email" autocomplete="off">
+        </label>
+       </div>
+       <p id="dir-result-count" class="dir-result-count" role="status"></p>
+       <ul id="dir-contact-list" class="dir-contact-list" aria-label="Contacts"></ul>
+       <p id="dir-empty" class="dir-empty" hidden>No contacts match that search. Try another name, trade, phone number, or email.</p>
+      </div>
+      <section id="dir-contact-detail" class="dir-contact-detail" aria-label="Contact details"></section>
      </div>
-     <div class="dir-table-wrap">
-      <table class="dir-table">
-       <thead>
-        <tr>
-         <th id="dir-col-name">Contact</th>
-         <th>Phone</th>
-         <th>Email</th>
-         <th id="dir-col-actions" hidden>Actions</th>
-        </tr>
-       </thead>
-       <tbody id="dir-tbody"></tbody>
-      </table>
-      <p id="dir-empty" class="dir-empty" hidden>No contacts match that search.</p>
-     </div>
+     <p class="dir-privacy-note">Resident contact details aren’t included.</p>
     </section>
    </div>
   <dialog id="contractor-modal" class="contractor-modal contractor-details-modal" aria-labelledby="contractor-modal-title">

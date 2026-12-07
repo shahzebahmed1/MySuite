@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<meta content="#fafafa" name="theme-color"/>
+<title>MySuite — Contact directory</title>
+<script src="resident-shared-appearance.js?v=0fdedfdc440c"></script>
+<script src="home-preferences.js?v=1dd02be985e0"></script>
+<script src="home-dark-mode.js?v=ca07c703d137"></script>
+<script src="home-start-position.js?v=9f5832c5b76d"></script>
+<link href="../shared/tokens.css?v=e0df8a2e8a54" rel="stylesheet"/>
+<link href="../shared/base.css?v=8f3175ec7854" rel="stylesheet"/>
+<link href="home-fonts.css?v=a29019b07f42" rel="stylesheet"/>
+<link href="home-dashboard.css?v=486b424d87f3" rel="stylesheet"/>
+<link href="home-topbar.css?v=1343b612c745" rel="stylesheet"/>
+<link href="home-dark-mode.css?v=19d2b3cb4554" rel="stylesheet"/>
+<link href="resident-supplied-logo.css?v=d154157c2083" rel="stylesheet"/>
+<link href="home-fit-overview.css?v=a54a2b9e8d12" rel="stylesheet"/>
+<link href="home-priority.css?v=5b8830fae105" rel="stylesheet"/>
+<link href="pages.css?v=10a58fc910e0" rel="stylesheet"/>
+<link href="../shared/contact-directory.css?v=24f5e4c0b179" rel="stylesheet"/>
+<link href="contact-directory.css?v=b42eb4f749d8" rel="stylesheet"/>
+<script defer="" src="../shared/icons.js?v=40fed30b4c5a"></script>
+<script defer="" src="../shared/utils.js?v=4e85d6218aa8"></script>
+<script defer="" src="../shared/mockdata.js?v=7bbd32195581"></script><script defer="" src="concierge-context.js?v=218443f71a88"></script>
+<script defer="" src="../shared/contact-directory-data.js?v=75933a438c70"></script>
+<script defer="" src="contact-directory.js?v=824ea761a5a9"></script>
+<script defer="" src="../shared/contact-directory-app.js?v=3830350ca70f"></script>
+<script defer="" src="page-common.js?v=3addc7205c58"></script>
+<script defer="" src="home-topbar.js?v=eb949dfeaff8"></script>
+<script defer="" src="resident-supplied-logo.js?v=7dfe53c549b0"></script>
+<link href="concierge-context.css?v=ba3dde6c9646" rel="stylesheet"/></head>
+<body class="sidebar-merge resident-sidebar" data-breadcrumb="Contact directory" data-dashboard-card-layout="" data-portal-role="concierge" data-sidebar-palette="original-cream" data-time="afternoon" data-topbar-search="field">
+<button aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation" class="mobile-toggle icon-button" data-action="menu">
+<i data-icon="menu"></i>
+</button>
+<div class="scrim" data-action="close-menu"></div>
+<aside aria-label="Main navigation" class="sidebar" id="sidebar">
+<a class="brand" href="./">
+    MySuite
+    <span class="brand-dot">.</span>
+</a>
+<nav><a class="nav-item" href="./"><i data-icon="home"></i> Home</a><a aria-current="page" class="nav-item active" href="contact-directory.html"><i data-icon="users"></i> Contact Directory</a><a class="nav-item" href="packages.html"><i data-icon="package"></i> Packages</a><a class="nav-item" href="daily-log.html"><i data-icon="clipboard"></i> Activity Log</a><a class="nav-item" href="announcements.html"><i data-icon="megaphone"></i> Announcements</a><a class="nav-item" href="events.html"><i data-icon="calendar"></i> Calendar</a><a class="nav-item" href="amenities.html"><i data-icon="pool"></i> Amenity Bookings</a><a class="nav-item" href="service-requests.html"><i data-icon="wrench"></i> Maintenance Requests</a><a class="nav-item" href="long-term-absence.html"><i data-icon="suitcase"></i> Long-Term Absence</a><a class="nav-item" href="documents.html"><i data-icon="file"></i> Documents</a></nav>
+<div class="sidebar-bottom">
+<a class="logout" href="../">
+<i data-icon="logout"></i>
+     Log out
+    </a>
+</div>
+</aside>
+<main>
+<div class="page-shell">
+<section aria-label="Contact directory" class="page-panel dir-card">
+<header class="page-header dir-page-header">
+<div>
+<h1>Contact directory</h1>
+</div>
+</header>
+<div class="dir-tabs" role="tablist">
+<button aria-selected="true" class="dir-tab active" data-tab="building" role="tab" type="button">Building contacts</button>
+<button aria-selected="false" class="dir-tab" data-tab="contractors" role="tab" type="button">Approved contractors</button>
+</div>
+<div class="dir-browser" id="dir-browser">
+<div class="dir-list-pane">
+<div class="dir-toolbar">
+<label class="dir-search">
+<i data-icon="search"></i>
+<input aria-label="Search contacts" autocomplete="off" id="dir-search" placeholder="Search name, trade, phone or email" type="search"/>
+</label>
+</div>
+<p class="dir-result-count" id="dir-result-count" role="status"></p>
+<ul aria-label="Contacts" class="dir-contact-list" id="dir-contact-list"></ul>
+<p class="dir-empty" hidden="" id="dir-empty">No contacts match that search. Try another name, trade, phone number, or email.</p>
+</div>
+<section aria-label="Contact details" class="dir-contact-detail" id="dir-contact-detail"></section>
+</div>
+<p class="dir-privacy-note">Resident contact details aren’t included.</p>
+</section>
+</div>
+<dialog aria-labelledby="contractor-modal-title" class="contractor-modal contractor-details-modal" id="contractor-modal">
+<div class="contractor-modal-inner">
+<header class="contractor-modal-header">
+<div class="contractor-modal-heading">
+<h2 id="contractor-modal-title">Contractor</h2>
+<p class="contractor-modal-trade" id="contractor-modal-trade">Trade</p>
+<div aria-label="Contact information" class="contractor-contact-list" id="contractor-header-contacts"></div>
+</div>
+<button aria-label="Close contractor details" class="icon-button" data-action="close-contractor-modal" type="button"><i data-icon="close"></i></button>
+</header>
+<div class="contractor-modal-body" id="contractor-modal-body"></div>
+</div>
+</dialog>
+<footer class="page-footer">
+<span>MySuite ? Concierge portal.</span>
+<button data-action="help" type="button">Need a hand?</button>
+</footer>
+</main>
+<dialog id="modal">
+<div class="dialog-top">
+<p class="eyebrow">MYSUITE</p>
+<button aria-label="Close dialog" class="icon-button" data-action="close-modal" type="button">
+<i data-icon="close"></i>
+</button>
+</div>
+<h2 id="modal-title"></h2>
+<div id="modal-body"></div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+</body>
+</html>

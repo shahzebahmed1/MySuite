@@ -35,7 +35,7 @@ document.addEventListener('click', event => {
     return;
   }
   if (action === 'help') {
-    openModal('Resident help', '<p>Use these pages to track packages, maintenance, bookings, and community updates for your home.</p>');
+    openModal('Resident help', '<p>Use these pages to track packages, service requests, bookings, and community updates for your home.</p>');
   }
 });
 

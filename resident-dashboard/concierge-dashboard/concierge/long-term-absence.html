@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<meta content="#fafafa" name="theme-color"/>
+<title>MySuite — Long-Term Absence</title>
+<script src="resident-shared-appearance.js?v=0fdedfdc440c"></script>
+<script src="home-preferences.js?v=1dd02be985e0"></script>
+<script src="home-dark-mode.js?v=ca07c703d137"></script>
+<script src="home-start-position.js?v=9f5832c5b76d"></script>
+<link href="../shared/tokens.css?v=e0df8a2e8a54" rel="stylesheet"/>
+<link href="../shared/base.css?v=8f3175ec7854" rel="stylesheet"/>
+<link href="home-fonts.css?v=a29019b07f42" rel="stylesheet"/>
+<link href="home-dashboard.css?v=486b424d87f3" rel="stylesheet"/>
+<link href="home-topbar.css?v=1343b612c745" rel="stylesheet"/>
+<link href="home-dark-mode.css?v=19d2b3cb4554" rel="stylesheet"/>
+<link href="resident-supplied-logo.css?v=d154157c2083" rel="stylesheet"/>
+<link href="home-fit-overview.css?v=a54a2b9e8d12" rel="stylesheet"/>
+<link href="home-priority.css?v=5b8830fae105" rel="stylesheet"/>
+<link href="pages.css?v=10a58fc910e0" rel="stylesheet"/>
+<link href="service-requests.css?v=b7d94e1c19fa" rel="stylesheet"/>
+<link href="resident-records.css?v=cb0be9199ac1" rel="stylesheet"/>
+<script defer="" src="../shared/icons.js?v=40fed30b4c5a"></script>
+<script defer="" src="../shared/utils.js?v=4e85d6218aa8"></script>
+<script defer="" src="../shared/mockdata.js?v=7bbd32195581"></script><script defer="" src="concierge-context.js?v=218443f71a88"></script>
+<script defer="" src="../shared/absence-data.js?v=69ae2c492cff"></script>
+<script defer="" src="resident-records.js?v=bbf818b5973f"></script>
+<script defer="" src="page-common.js?v=3addc7205c58"></script>
+<script defer="" src="home-topbar.js?v=eb949dfeaff8"></script>
+<script defer="" src="resident-supplied-logo.js?v=7dfe53c549b0"></script>
+<link href="concierge-context.css?v=ba3dde6c9646" rel="stylesheet"/></head>
+<body class="sidebar-merge resident-sidebar" data-breadcrumb="Long-Term Absence" data-dashboard-card-layout="" data-portal-role="concierge" data-record-page="absence" data-sidebar-palette="original-cream" data-time="afternoon" data-topbar-search="field">
+<button aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation" class="mobile-toggle icon-button" data-action="menu">
+<i data-icon="menu"></i>
+</button>
+<div class="scrim" data-action="close-menu"></div>
+<aside aria-label="Main navigation" class="sidebar" id="sidebar">
+<a class="brand" href="./">
+    MySuite
+    <span class="brand-dot">.</span>
+</a>
+<nav><a class="nav-item" href="./"><i data-icon="home"></i> Home</a><a class="nav-item" href="contact-directory.html"><i data-icon="users"></i> Contact Directory</a><a class="nav-item" href="packages.html"><i data-icon="package"></i> Packages</a><a class="nav-item" href="daily-log.html"><i data-icon="clipboard"></i> Activity Log</a><a class="nav-item" href="announcements.html"><i data-icon="megaphone"></i> Announcements</a><a class="nav-item" href="events.html"><i data-icon="calendar"></i> Calendar</a><a class="nav-item" href="amenities.html"><i data-icon="pool"></i> Amenity Bookings</a><a class="nav-item" href="service-requests.html"><i data-icon="wrench"></i> Maintenance Requests</a><a aria-current="page" class="nav-item active" href="long-term-absence.html"><i data-icon="suitcase"></i> Long-Term Absence</a><a class="nav-item" href="documents.html"><i data-icon="file"></i> Documents</a></nav>
+<div class="sidebar-bottom">
+<a class="logout" href="../">
+<i data-icon="logout"></i>
+     Log out
+    </a>
+</div>
+</aside>
+<main>
+<div class="page-shell service-layout record-layout">
+<header class="page-header">
+<div>
+<h1>Long-Term Absence</h1>
+</div>
+</header>
+<section aria-label="Create an absence notice" class="page-panel service-create" hidden="" id="record-create-panel">
+<button class="record-back" id="record-back" type="button"><i data-icon="left"></i>Back to absences</button>
+<div class="sr-card-header"><h2>Create an Absence Notice</h2></div>
+<form class="page-form" id="record-form">
+<div class="form-grid">
+<label>Away from<input name="awayFrom" required="" type="date"/></label>
+<label>Return date<input name="returnDate" required="" type="date"/></label>
+</div>
+<div class="record-form-section"><h2>Emergency Contact</h2><p>Someone the building can contact if an issue comes up while you are away.</p></div>
+<div class="form-grid"><label>Contact name<input autocomplete="off" maxlength="100" name="emergencyName" placeholder="Full name" required="" type="text"/></label>
+<label>Contact phone<input autocomplete="off" maxlength="30" name="emergencyPhone" placeholder="For example, (403) 555-0128" required="" type="tel"/></label></div>
+<fieldset class="record-checks">
+<legend>While you are away</legend>
+<label><input name="holdPackages" type="checkbox" value="true"/><span>Hold packages at the front desk</span></label>
+<label><input name="checkResidence" type="checkbox" value="true"/><span>Allow periodic checks of my suite</span></label>
+<label><input name="waterOff" type="checkbox" value="true"/><span>Water will be turned off while I am away</span></label>
+</fieldset>
+<label><span>Additional Notes <span class="record-optional">(Optional)</span></span><textarea maxlength="500" name="notes" placeholder="Access instructions or anything else the building should know." rows="4"></textarea></label>
+<p class="record-error" hidden="" id="record-error" role="alert"></p>
+<div class="service-form-actions"><button class="button outline" id="record-cancel" type="button">Cancel</button><button class="button service-primary" type="submit">Send notice <i data-icon="arrow"></i></button></div>
+</form>
+</section>
+<section aria-label="Your absence notices" class="page-panel service-panel" id="record-list-panel">
+<div class="service-toolbar"><label class="service-search"><i data-icon="search"></i><input aria-label="Search absence notices" autocomplete="off" id="record-search" placeholder="Search dates, contacts or notes" type="search"/></label><button class="button service-primary" id="record-new" type="button"><i data-icon="suitcase"></i>New absence</button></div>
+<div aria-hidden="true" class="record-columns"><span>Away dates</span><span>Emergency contact</span></div>
+<div id="record-list"></div><div class="service-empty" hidden="" id="record-empty"><i data-icon="suitcase"></i><h2>No absence notices yet</h2><p>Add an absence to let the building know when you will be away.</p></div><p class="service-count" id="record-count" role="status"></p>
+</section>
+</div>
+<footer class="page-footer">
+<span>MySuite ? Concierge portal.</span>
+<button data-action="help" type="button">Need a hand?</button>
+</footer>
+</main>
+<dialog id="modal">
+<div class="dialog-top">
+<p class="eyebrow">MYSUITE</p>
+<button aria-label="Close dialog" class="icon-button" data-action="close-modal" type="button">
+<i data-icon="close"></i>
+</button>
+</div>
+<h2 id="modal-title"></h2>
+<div id="modal-body"></div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+</body>
+</html>

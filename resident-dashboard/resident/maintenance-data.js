@@ -73,11 +73,28 @@ function findMaintenanceResidentBySuite(suite) {
 
 function getMaintenance() {
   const stored = readSaved(MAINTENANCE_STORAGE_KEY, null);
-  if (!Array.isArray(stored) || stored.length === 0) {
-    save(MAINTENANCE_STORAGE_KEY, MAINTENANCE_SEED);
-    return MAINTENANCE_SEED.map(m => ({ ...m }));
+  const list = Array.isArray(stored) ? stored : MAINTENANCE_SEED.map(item => ({ ...item }));
+  const demoKey = 'mysuite-service-request-examples-v1';
+  if (!readSaved(demoKey, false)) {
+    const ids = new Set(list.map(item => item.id));
+    DEMO_RESIDENTS.filter(resident => ['101', '501'].includes(String(resident.suite))).forEach(resident => {
+      const examples = [
+        { title: 'Bathroom extractor fan is noisy', category: 'Electrical', location: 'Bathroom', note: 'The extractor fan rattles when switched on. It started two days ago.', status: 'pending', days: 1 },
+        { title: 'Bedroom heating is not working', category: 'Heating & cooling', location: 'Bedroom', note: 'The bedroom stays cold even when the thermostat is turned up.', status: 'in-progress', days: 4, assignedTo: 'Morgan Taylor' },
+        { title: 'Balcony door handle repaired', category: 'Doors & windows', location: 'Living room', note: 'The loose handle was tightened and the door now closes properly.', status: 'completed', days: 9, completedAt: demoDaysAgo(7, 14, 30), completedBy: 'Morgan Taylor' }
+      ];
+      examples.forEach((example, index) => {
+        const id = `sr-demo-${resident.suite}-${index + 1}`;
+        if (ids.has(id)) return;
+        const { days, ...fields } = example;
+        list.push({ id, suite: resident.suite, residentName: resident.name, reportedBy: resident.name,
+          reportedAt: demoDaysAgo(days, 10, 15), completedAt: null, completedBy: null, ...fields });
+      });
+    });
+    save(MAINTENANCE_STORAGE_KEY, list);
+    save(demoKey, true);
   }
-  return stored;
+  return list;
 }
 
 function setMaintenance(list) {
@@ -135,8 +152,13 @@ function addMaintenance(fields) {
   const entry = {
     id: `mnt-${Date.now()}`,
     suite,
-    residentName: '',
-    title: title || note || 'Maintenance request',
+    residentName: resident?.name || '',
+    title: title || note || 'Service request',
+    category: String(fields.category || '').trim(),
+    location: String(fields.location || '').trim(),
+    priority: ['low', 'normal', 'high'].includes(fields.priority) ? fields.priority : 'normal',
+    permissionToEnter: fields.permissionToEnter === true,
+    attachments: Array.isArray(fields.attachments) ? fields.attachments : [],
     note,
     status: 'pending',
     reportedAt: parseMaintenanceReportedAt(fields.reportedAt),
@@ -145,7 +167,7 @@ function addMaintenance(fields) {
     completedBy: null
   };
   list.push(entry);
-  setMaintenance(list);
+  localStorage.setItem(MAINTENANCE_STORAGE_KEY, JSON.stringify(list));
   return entry;
 }
 
@@ -155,7 +177,7 @@ function markMaintenanceCompleted(ids, by = getCurrentResident()?.name || 'Resid
   const now = new Date().toISOString();
   const done = [];
   const list = getMaintenance().map(m => {
-    if (!idSet.has(m.id) || m.status !== 'pending') return m;
+    if (!idSet.has(m.id) || !['pending', 'in-progress'].includes(m.status)) return m;
     const next = {
       ...m,
       status: 'completed',

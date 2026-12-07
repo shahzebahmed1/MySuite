@@ -1,6 +1,8 @@
 /* MySuite icon registry — shared across all role dashboards.
    Call renderIcons() once per page after the DOM is ready. */
 const icons = {
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  'chevron-down': '<path d="m6 9 6 6 6-6"/>',
   paperclip: '<path d="m21 11-8 8a6 6 0 0 1-8.5-8.5L13 2a4 4 0 0 1 5.7 5.7l-8.5 8.5a2 2 0 0 1-2.8-2.8l8-8"/>',
   /* ── Original resident icons ── */
   home:      '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',

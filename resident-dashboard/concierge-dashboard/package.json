@@ -1,0 +1,13 @@
+{
+  "name": "concierge-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MySuite concierge dashboard design workspace, copied from the approved resident design",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node server.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

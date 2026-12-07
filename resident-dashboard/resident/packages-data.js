@@ -252,6 +252,66 @@ function getPackages() {
     const extra = examples.filter(pkg => !ids.has(pkg.id));
     if (extra.length) { packages.push(...extra); changed = true; }
   }
+  const pickupExamplesKey = 'mysuite-resident-package-pickup-examples-v1';
+  const needsPickupExamples = !readSaved(pickupExamplesKey, false);
+  if (needsPickupExamples) {
+    const ids = new Set(packages.map(pkg => pkg.id));
+    DEMO_RESIDENTS.filter(resident => ['101', '501'].includes(String(resident.suite))).forEach(resident => {
+      const examples = [
+        {
+          id: `pkg-pickup-demo-${resident.suite}-1`, carrier: 'UPS', parcelType: 'Box',
+          trackingLast6: `1Z8R${resident.suite}50321482193`, receivedAt: demoDaysAgo(3, 10, 15),
+          status: 'picked-up', pickedUpAt: demoDaysAgo(3, 17, 30), pickedUpBy: resident.name,
+          pickedUpRecordedBy: 'Jordan Kim', pickedUpRecordedById: 'acct-staff-jordan'
+        },
+        {
+          id: `pkg-pickup-demo-${resident.suite}-2`, carrier: 'FedEx', parcelType: 'Envelope',
+          trackingLast6: `794${resident.suite}234901`, receivedAt: demoDaysAgo(6, 11, 20),
+          status: 'picked-up', pickedUpAt: demoDaysAgo(5, 9, 45), pickedUpBy: resident.name,
+          pickedUpRecordedBy: 'Aisha Lawal', pickedUpRecordedById: 'acct-staff-aisha'
+        },
+        {
+          id: `pkg-pickup-demo-${resident.suite}-3`, carrier: 'Canada Post', parcelType: 'Box',
+          trackingLast6: `1028347${resident.suite}661820`, receivedAt: demoDaysAgo(1, 14, 10),
+          status: 'pending', pickedUpAt: null, storageLocation: 'Package room · Shelf A2'
+        }
+      ];
+      examples.filter(pkg => !ids.has(pkg.id)).forEach(pkg => {
+        packages.push({ suite: resident.suite, residentName: resident.name, receivedBy: 'Jordan Kim',
+          deliveredAt: null, deliveredBy: null, note: '', ...pkg });
+        changed = true;
+      });
+    });
+  }
+  const pageExamplesKey = 'mysuite-resident-package-pagination-examples-v1';
+  const needsPageExamples = !readSaved(pageExamplesKey, false);
+  if (needsPageExamples) {
+    const ids = new Set(packages.map(pkg => pkg.id));
+    DEMO_RESIDENTS.filter(resident => ['101', '501'].includes(String(resident.suite))).forEach(resident => {
+      for (let index = 0; index < 10; index++) {
+        const id = `pkg-pagination-demo-${resident.suite}-${index + 1}`;
+        if (ids.has(id)) continue;
+        const status = ['picked-up', 'delivered', 'pending'][index % 3];
+        packages.push({
+          id, suite: resident.suite, residentName: resident.name,
+          carrier: ['Amazon', 'UPS', 'FedEx', 'Canada Post'][index % 4],
+          parcelType: ['Box', 'Envelope', 'Package'][index % 3],
+          trackingLast6: `9026${resident.suite}${String(index + 1).padStart(5, '0')}`,
+          receivedAt: demoDaysAgo(index + 8, 9 + index % 6, 15),
+          receivedBy: 'Jordan Kim', status,
+          pickedUpAt: status === 'picked-up' ? demoDaysAgo(index + 7, 17, 30) : null,
+          pickedUpBy: status === 'picked-up' ? resident.name : null,
+          pickedUpRecordedBy: status === 'picked-up' ? 'Jordan Kim' : null,
+          pickedUpRecordedById: status === 'picked-up' ? 'acct-staff-jordan' : null,
+          deliveredAt: status === 'delivered' ? demoDaysAgo(index + 8, 16, 20) : null,
+          deliveredBy: status === 'delivered' ? 'Aisha Lawal' : null,
+          storageLocation: status === 'pending' ? `Package room · Shelf B${index + 1}` : '',
+          note: ''
+        });
+        changed = true;
+      }
+    });
+  }
   packages.forEach((pkg, index) => {
     const sample = PACKAGE_SAMPLE_TRACKING[pkg.id];
     if (sample && pkg.trackingLast6 === sample.previous) {
@@ -263,6 +323,8 @@ function getPackages() {
   if (needsExamples) save(examplesKey, true);
   if (needsOwnExample) save(ownExampleKey, true);
   if (needsPermissionExamples) save(permissionExamplesKey, true);
+  if (needsPickupExamples) save(pickupExamplesKey, true);
+  if (needsPageExamples) save(pageExamplesKey, true);
   return packages;
 }
 
@@ -647,8 +709,8 @@ function markPackagesPickedUp(ids, pickedUpBy, idVerified = false, idType = '') 
 function packageStatusLabel(status) {
   if (status === 'delivered') return 'Delivered';
   if (status === 'picked-up') return 'Picked up';
-  if (status === 'pending') return 'Pending';
-  return status || 'Pending';
+  if (status === 'pending') return 'Awaiting pickup';
+  return status || 'Awaiting pickup';
 }
 
 function packageStatusClass(status) {

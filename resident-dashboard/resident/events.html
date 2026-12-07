@@ -13,24 +13,24 @@
   <link href="../shared/base.css?v=695979e8e412" rel="stylesheet"/>
   <link href="home-fonts.css?v=a29019b07f42" rel="stylesheet"/>
   <link href="home-dashboard.css?v=31481a3b5af7" rel="stylesheet"/>
-  <link href="home-topbar.css?v=title-align-1" rel="stylesheet"/>
+  <link href="home-topbar.css?v=title-align-2" rel="stylesheet"/>
   <link href="home-dark-mode.css?v=d929640f6459" rel="stylesheet"/>
   <link href="resident-supplied-logo.css?v=cc2687299f4b" rel="stylesheet"/>
   <link href="home-fit-overview.css?v=a54a2b9e8d12" rel="stylesheet"/>
   <link href="home-priority.css?v=booking-layout-switch-32" rel="stylesheet"/>
-  <link href="pages.css?v=5" rel="stylesheet"/>
-  <link href="events.css?v=11" rel="stylesheet"/>
+  <link href="pages.css?v=7" rel="stylesheet"/>
+  <link href="events.css?v=coming-up-3" rel="stylesheet"/>
   <link href="announcements.css?v=1" rel="stylesheet"/>
   <script defer src="../shared/icons.js?v=1849b2733794"></script>
   <script defer src="../shared/utils.js?v=4e85d6218aa8"></script>
   <script defer src="../shared/mockdata.js?v=active-fob-numbers-23"></script>
   <script defer src="announcements-data.js?v=2"></script>
-  <script defer src="events-page.js?v=9"></script>
+  <script defer src="events-page.js?v=coming-up-1"></script>
   <script defer src="page-common.js?v=2"></script>
-  <script defer src="home-topbar.js?v=events-page-1"></script>
+  <script defer src="home-topbar.js?v=account-clean-3"></script>
   <script defer src="resident-supplied-logo.js?v=da567e51a7c7"></script>
  </head>
- <body class="sidebar-merge resident-sidebar" data-dashboard-card-layout="" data-sidebar-palette="original-cream" data-time="afternoon" data-portal-role="resident" data-breadcrumb="Events">
+ <body class="sidebar-merge resident-sidebar" data-dashboard-card-layout="" data-sidebar-palette="original-cream" data-time="afternoon" data-portal-role="resident" data-breadcrumb="Events" data-topbar-search="field">
   <button aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation" class="mobile-toggle icon-button" data-action="menu">
    <i data-icon="menu"></i>
   </button>
@@ -45,6 +45,18 @@
      <i data-icon="home">
      </i>
      Home
+    </a>
+    <a class="nav-item" href="my-account.html">
+     <i data-icon="users"></i>
+     My Account
+    </a>
+    <a class="nav-item" href="payments.html">
+     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 10h20M6 15h4"/></svg>
+     Payments
+    </a>
+    <a class="nav-item" href="documents.html">
+     <i data-icon="file"></i>
+     Documents
     </a>
     <p class="nav-group">
      Your building
@@ -75,35 +87,17 @@
     <a class="nav-item" href="amenities.html">
      <i data-icon="pool">
      </i>
-     Amenities
+     Amenity Bookings
     </a>
-    <a class="nav-item" href="elevator-bookings.html">
-     <i data-icon="elevator">
-     </i>
-     Book elevator
-    </a>
-    <a class="nav-item" href="maintenance.html">
+    <a class="nav-item" href="service-requests.html">
      <i data-icon="wrench">
      </i>
-     Maintenance
+     Service Requests
     </a>
     <a class="nav-item" href="long-term-absence.html">
      <i data-icon="suitcase">
      </i>
-     Long-term absence
-    </a>
-    <p class="nav-group">
-     Records
-    </p>
-    <a class="nav-item" href="incident-report.html">
-     <i data-icon="alert">
-     </i>
-     Incident Reports
-    </a>
-    <a class="nav-item" href="daily-log.html">
-     <i data-icon="clipboard">
-     </i>
-     Activity Log
+     Long-Term Absence
     </a>
 
    </nav>
@@ -116,26 +110,19 @@
   </aside>
   <main>
    <div class="page-shell events-layout">
-    <header class="page-header">
-     <div>
-      <h1>Events</h1>
-      <p class="welcome-note">Browse the building calendar or scan upcoming events in a list.</p>
-     </div>
-    </header>
-    <section class="page-panel events-calendar-card" aria-label="Events">
-     <div class="events-mode-row">
-      <div class="events-view-switch" role="tablist" aria-label="Events views">
-       <button type="button" role="tab" aria-selected="true" data-events-mode="calendar">Calendar</button>
-       <button type="button" role="tab" aria-selected="false" data-events-mode="list" tabindex="-1">List</button>
-      </div>
-     </div>
+    <div class="events-body">
+     <section class="page-panel events-calendar-card" aria-label="Events">
      <div class="events-cal-toolbar" id="events-cal-toolbar">
+      <div class="events-view-switch events-mode-switch" role="tablist" aria-label="Events views">
+       <button type="button" role="tab" aria-selected="true" data-events-mode="calendar">Calendar View</button>
+       <button type="button" role="tab" aria-selected="false" data-events-mode="list" tabindex="-1">List View</button>
+      </div>
       <div class="events-cal-heading" id="events-cal-nav">
        <button type="button" data-cal-nav="prev" aria-label="Previous"><i data-icon="left"></i></button>
        <h2 id="events-calendar-label">Month</h2>
        <button type="button" data-cal-nav="next" aria-label="Next"><i data-icon="chevron"></i></button>
       </div>
-      <div class="events-view-switch" role="tablist" aria-label="Calendar range">
+      <div class="events-view-switch" id="events-range-switch" role="tablist" aria-label="Calendar range">
        <button type="button" role="tab" aria-selected="true" data-events-range="month">Month</button>
        <button type="button" role="tab" aria-selected="false" data-events-range="week" tabindex="-1">Week</button>
        <button type="button" role="tab" aria-selected="false" data-events-range="day" tabindex="-1">Day</button>
@@ -143,16 +130,20 @@
      </div>
      <div id="events-calendar-panel">
       <div class="events-cal-weekdays" id="events-cal-weekdays" aria-hidden="true">
-       <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+       <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
       </div>
       <div id="events-calendar-grid" class="events-cal-grid is-month"></div>
      </div>
      <div id="events-list-panel" hidden>
-      <h2 class="events-list-title">Upcoming Events</h2>
       <div id="events-list" class="announcement-list"></div>
-      <p id="events-empty" class="events-empty" hidden>No upcoming events right now.</p>
+      <p id="events-empty" class="events-empty" hidden>No events in this month.</p>
      </div>
     </section>
+     <aside class="page-panel events-coming-up" aria-labelledby="events-coming-up-title">
+      <h2 id="events-coming-up-title">Coming up</h2>
+      <ul class="events-coming-list" id="events-coming-list"></ul>
+     </aside>
+     </div>
    </div>
    <footer class="page-footer">
     <span>MySuite · Resident portal.</span>

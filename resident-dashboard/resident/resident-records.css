@@ -1,0 +1,90 @@
+/* Absence notices follow the approved Service Requests UI. */
+.record-page-title-row { display: flex; align-items: center; justify-content: flex-start; gap: 16px; width: 100%; min-width: 0; }
+body.sidebar-merge .record-page-title-row .service-primary { flex-shrink: 0; min-height: 34px; padding: 6px 14px; }
+.record-page-title-row [hidden] { display: none; }
+.record-columns, .record-row > summary { display: grid; grid-template-columns: minmax(200px, 1.7fr) minmax(135px, 1fr) minmax(150px, 1fr); align-items: center; gap: 20px; }
+body[data-record-page="absence"] { --sr-sidebar-width: 232px; }
+body[data-record-page="absence"] .sidebar {
+  left: 12px;
+  top: 8px;
+  bottom: 16px;
+  height: calc(100dvh - 24px);
+  width: 232px;
+  padding: 0 16px 16px;
+  background: var(--resident-canvas, #fafafa);
+}
+body[data-record-page="absence"] main { margin-left: 244px; }
+body[data-record-page="absence"] .sidebar .brand {
+  justify-content: flex-start !important;
+  padding: 20px 16px 18px !important;
+  margin: 0 !important;
+}
+body[data-record-page="absence"] .sidebar .nav-item { padding: 7px 16px; font-size: 14px; line-height: 20px; border-radius: 12px; }
+body[data-record-page="absence"] .sidebar .nav-group { margin: 16px 16px 6px; font-size: 11px; }
+body[data-record-page="absence"] .sidebar .logout { padding: 7px 16px; font-size: 14px; }
+@media (max-width: 800px) {
+  body[data-record-page="absence"] main { margin-left: 0; }
+}
+body[data-record-page="absence"] :is(.record-columns, .record-row > summary) { grid-template-columns: minmax(200px, 1.5fr) minmax(180px, 1fr) 18px; }
+body[data-record-page="absence"] .sr-exp-chevron { display: inline-flex; align-items: center; justify-content: flex-end; color: var(--home-muted); transition: transform 140ms ease, color 140ms ease; }
+body[data-record-page="absence"] .sr-exp-chevron svg { width: 16px; height: 16px; }
+body[data-record-page="absence"] .record-columns { font-size: 14px; }
+body[data-record-page="absence"] .record-row > summary { padding: 20px 14px; transition: background-color 140ms ease; }
+body[data-record-page="absence"] .record-row summary strong { font-size: 17px; }
+body[data-record-page="absence"] .record-row summary small,
+body[data-record-page="absence"] .record-row summary time,
+body[data-record-page="absence"] .record-details p { font-size: 15px; }
+body[data-record-page="absence"] .record-row summary:hover .sr-exp-chevron { transform: translateX(2px); color: var(--home-ink); }
+.record-columns { padding: 0 14px 12px; border-bottom: 1px solid var(--home-line); color: var(--home-muted); font-size: 12px; font-weight: 600; }
+.record-mobile-label { display: none; }
+.record-row { border-bottom: 1px solid var(--home-line); }
+.record-row > summary { padding: 22px 14px; list-style: none; cursor: pointer; border-radius: 10px; font-size: 13px; }
+.record-row > summary::-webkit-details-marker { display: none; }
+.record-row > summary:hover { background: var(--home-hover); }
+.record-row summary > span { min-width: 0; overflow-wrap: anywhere; }
+.record-row summary strong { display: block; font-size: 15px; font-weight: 550; line-height: 1.4; }
+.record-row summary small { display: block; margin-top: 5px; font-size: 12px; color: var(--home-muted); line-height: 1.5; }
+.record-row summary time, .record-row summary .record-location { color: var(--home-muted); font-size: 13px; }
+.record-details { padding: 0 14px 24px; max-width: 780px; }
+.record-details h3 { font-size: 13px; font-weight: 650; margin: 12px 0 8px; }
+.record-details p { font-size: 14px; color: var(--home-muted); line-height: 1.6; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.record-details dl { display: flex; flex-wrap: wrap; gap: 20px 32px; margin: 20px 0 0; }
+.record-details dt { margin-bottom: 6px; font-size: 12px; color: var(--home-muted); }
+.record-details dd { margin: 0; font-size: 13px; overflow-wrap: anywhere; }
+.record-details a { color: var(--home-action); text-underline-offset: 3px; }
+.record-optional { color: var(--home-muted); font-size: 12px; font-weight: 400; }
+.record-form-section { border-top: 1px solid var(--home-line); padding-top: 22px; margin-top: 6px; }
+body.sidebar-merge .record-form-section h2 { margin: 0 0 6px; font-size: 18px; }
+.record-form-section p { margin: 0; color: var(--home-muted); font-size: 13px; line-height: 1.5; }
+.record-checks { display: grid; gap: 12px; min-width: 0; margin: 8px 0 0; padding: 20px 0; border: 0; border-top: 1px solid var(--home-line); border-bottom: 1px solid var(--home-line); }
+.record-checks legend { padding-bottom: 8px; font-size: 14px; font-weight: 550; }
+body.sidebar-merge .record-checks label { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; font-weight: 400; line-height: 1.5; }
+body.sidebar-merge .record-layout .page-form input[type="checkbox"] { width: 18px; min-height: 18px; height: 18px; flex: 0 0 18px; margin: 2px 0 0; padding: 0; accent-color: var(--home-action); }
+.record-error { color: #a12d26; font-size: 14px; line-height: 1.5; margin: 0; }
+html[data-home-mode="dark"] .record-error { color: #ffb3ac; }
+.record-pending-files { list-style: none; padding: 0; margin: 12px 0 0; }
+.record-pending-files li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--home-line); font-size: 13px; }
+.record-pending-files li > span { min-width: 0; overflow-wrap: anywhere; }
+.record-pending-files small { display: block; margin-top: 4px; }
+.record-pending-files button { border: 0; background: transparent; color: var(--home-action); font: inherit; padding: 8px; cursor: pointer; border-radius: 6px; }
+.record-pending-files:empty, #record-file-status:empty { display: none; }
+.record-back { display: inline-flex; align-items: center; gap: 5px; margin: 0 0 8px; padding: 0; border: 0; background: transparent; color: var(--home-action); font: inherit; font-size: 13px; cursor: pointer; }
+.record-back[hidden] { display: none; }
+.record-back svg { width: 16px; height: 16px; }
+.record-layout [aria-busy="true"] { opacity: .7; }
+.record-layout button:disabled { cursor: wait; }
+@media (max-width: 1100px) {
+ .record-mobile-label { display: block; margin-bottom: 5px; color: var(--home-muted); font-size: 12px; }
+ .record-columns { display: none; }
+ .record-row > summary { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+ body[data-record-page="absence"] .record-row > summary { grid-template-columns: minmax(0, 1fr); }
+ .record-row summary > :nth-child(1) { grid-column: 1; grid-row: 1; }
+ .record-row summary > :nth-child(2) { grid-column: 1; grid-row: 2; }
+ .record-row summary > :nth-child(3) { grid-column: 1; grid-row: 3; }
+}
+@media (max-width: 600px) {
+ .record-row > summary { padding: 20px 0; gap: 10px 12px; }
+ .record-row summary strong { font-size: 14px; }
+ .record-details { padding: 0 0 22px; }
+ .record-layout .service-controls { justify-content: space-between; }
+}
