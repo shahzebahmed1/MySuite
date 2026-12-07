@@ -1,0 +1,56 @@
+/* Permanent sidebar refinements — standard resident navigation, always on. */
+
+body.sidebar-merge .sidebar .nav-group {
+  margin:18px 0 6px;
+  color:var(--home-muted);
+  font-size:11px;
+  letter-spacing:.09em;
+}
+
+body.sidebar-merge .sidebar .nav-item {
+  min-height:40px;
+  padding:9px 16px;
+  border-radius:12px;
+}
+
+body.sidebar-merge .sidebar :is(.nav-item.active,.nav-item[aria-current="page"]) {
+  background:rgba(0,0,0,.055);
+  color:var(--home-ink);
+  font-weight:650;
+}
+
+body.sidebar-merge .sidebar :is(.nav-item.active,.nav-item[aria-current="page"]) svg {
+  color:var(--home-ink);
+  stroke-width:2;
+}
+
+html[data-home-mode="dark"] body.sidebar-merge .sidebar :is(.nav-item.active,.nav-item[aria-current="page"]) {
+  background:rgba(255,255,255,.09);
+}
+
+html[data-home-mode="dark"] body.sidebar-merge .sidebar :is(.nav-item.active,.nav-item[aria-current="page"]) svg {
+  color:var(--home-ink);
+}
+
+body.sidebar-merge .sidebar-bottom { border-top:1px solid var(--home-line); }
+
+body.sidebar-merge .sidebar .logout {
+  min-height:40px;
+  border-radius:12px;
+}
+
+.sidebar-status-badge {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:20px;
+  margin-left:auto;
+  padding:1px 6px;
+  border-radius:999px;
+  background:var(--home-icon-tint);
+  color:var(--home-muted);
+  font-size:11px;
+  font-weight:600;
+  line-height:1.6;
+  font-variant-numeric:tabular-nums;
+}

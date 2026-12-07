@@ -1,0 +1,174 @@
+/* Permanent resident dashboard refinements — standard look, always on. */
+
+/* Light mode gets a quieter canvas and slightly firmer line color.
+   Dark mode keeps its existing canvas and only warms the hairline. */
+html[data-home-mode="light"] body.sidebar-merge[data-dashboard-card-layout] {
+  --resident-canvas:#fafafa;
+  --home-muted:#5b5f66;
+  --home-line:#dfdfe4;
+}
+
+html[data-home-mode="dark"] body.sidebar-merge[data-dashboard-card-layout] { --home-line:#38414f; }
+
+/* Type roles: card title, then item title, then description and metadata. */
+#alt-dashboard .alt-head h2 {
+  font:650 18px/1.25 var(--dashboard-font-family,'Red Hat Display',sans-serif);
+  letter-spacing:-.02em;
+}
+
+#alt-dashboard .alt-row-copy strong {
+  font-size:15px;
+  font-weight:500;
+  line-height:1.35;
+}
+
+#alt-dashboard .alt-row-copy span {
+  color:var(--home-muted);
+  font-size:13.5px;
+  line-height:1.5;
+}
+
+#alt-dashboard .alt-row-copy em {
+  color:var(--home-muted);
+  font-size:12.5px;
+  line-height:1.45;
+}
+
+/* Compact rhythm inside equivalent cards. */
+#alt-dashboard :is(.alt-card,.hero-payment-card) { padding:18px 20px; }
+#alt-dashboard .alt-head { margin:0 0 10px; }
+#alt-dashboard .alt-row { padding:10px 0; }
+
+/* A lone Community Update becomes a featured note that uses the card's height. */
+/* A lone Community Update becomes a featured note that uses the card's height. */
+#alt-dashboard .alt-card:has(.alt-list > li:only-child) {
+  display:flex;
+  flex-direction:column;
+}
+
+#alt-dashboard .alt-card:has(.alt-list > li:only-child) .alt-list { flex:1; }
+#alt-dashboard .alt-card:has(.alt-list > li:only-child) .alt-list > li { display:flex; }
+#alt-dashboard .alt-card:has(.alt-list > li:only-child) .alt-row {
+  flex:1;
+  align-content:stretch;
+  align-items:stretch;
+  padding:14px 0 0;
+}
+
+#alt-dashboard .alt-card:has(.alt-list > li:only-child) .alt-row-copy {
+  height:100%;
+  grid-template-rows:auto 1fr;
+  align-content:stretch;
+  gap:5px;
+}
+
+#alt-dashboard .alt-card:has(.alt-list > li:only-child) .alt-row-copy strong {
+  font-size:15px;
+  font-weight:500;
+  line-height:1.35;
+}
+#alt-dashboard .alt-card:has(.alt-list > li:only-child) .alt-row-copy span {
+  display:-webkit-box;
+  overflow:hidden;
+  font-size:13.5px;
+  line-height:1.5;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:9;
+}
+#alt-dashboard .alt-card:has(.alt-list > li:only-child) .alt-row-copy em { display:none; }
+.home-pill.is-needs { background:#fdeacc; color:#7a4a06; }
+#alt-dashboard [data-request] .home-pill.is-needs { background:#e9f1fd; color:#334f7d; }
+html[data-home-mode="dark"] .home-pill.is-needs { background:#4a3a21; color:#f6d59b; }
+html[data-home-mode="dark"] #alt-dashboard [data-request] .home-pill.is-needs { background:#23344c; color:#b9d2f7; }
+
+/* A light hero overlay keeps the greeting readable without flattening the photograph. */
+body.sidebar-merge[data-dashboard-card-layout][data-hero-text="white"] .hero-suite-bar::before {
+  background:linear-gradient(100deg,rgba(11,18,32,.42) 0%,rgba(11,18,32,.24) 42%,rgba(11,18,32,.05) 74%,rgba(11,18,32,0) 100%);
+}
+
+/* Quiet the suite facts strip so the greeting stays the focus of the hero. */
+body[data-hero-text="white"] .hero-suite-stats {
+  gap:10px clamp(14px,1.8vw,24px);
+}
+
+body[data-hero-text="white"] .hero-suite-bar.has-inline-weather .hero-suite-stats {
+  gap:10px clamp(14px,1.6vw,20px);
+}
+
+body[data-hero-text="white"] .hero-suite-stat { gap:8px; }
+body[data-hero-text="white"] .hero-stat-copy { gap:1px; }
+body[data-hero-text="white"] .hero-stat-icon,
+body[data-hero-text="white"] .hero-stat-icon svg { width:18px; height:18px; }
+body[data-hero-text="white"] .hero-suite-stat small { font-size:10.5px; }
+body[data-hero-text="white"] .hero-suite-stat strong { font-size:13px; }
+body[data-hero-text="white"] .hero-stat-divider { height:24px; }
+
+/* Booking date tiles sit beside each upcoming booking. */
+#alt-dashboard .booking-row {
+  grid-template-columns:36px minmax(0,1fr);
+  grid-template-areas:"date copy" "date status";
+  align-items:start;
+  gap:5px 8px;
+}
+
+#alt-dashboard .booking-date-tile {
+  grid-area:date;
+  display:grid;
+  justify-items:center;
+  align-content:center;
+  width:36px;
+  min-height:44px;
+  padding:4px 2px;
+  border-radius:10px;
+  background:color-mix(in srgb,var(--home-action) 8%,var(--home-surface));
+  color:var(--home-ink);
+  line-height:1;
+}
+
+#alt-dashboard .booking-row .alt-row-copy {
+  grid-area:copy;
+  gap:2px;
+}
+
+#alt-dashboard .booking-row .home-pill {
+  grid-area:status;
+  justify-self:start;
+  margin-top:0;
+}
+
+#alt-dashboard .booking-date-month {
+  color:var(--home-action);
+  font-size:8px;
+  font-weight:700;
+  letter-spacing:.045em;
+  line-height:1.1;
+}
+
+#alt-dashboard .booking-date-tile strong {
+  margin:2px 0;
+  color:var(--home-ink);
+  font-size:15px;
+  font-weight:650;
+  line-height:1;
+  font-variant-numeric:tabular-nums;
+}
+
+#alt-dashboard .booking-date-tile small {
+  color:var(--home-muted);
+  font-size:8.5px;
+  line-height:1.1;
+}
+
+html[data-home-mode="dark"] #alt-dashboard .booking-date-tile {
+  background:rgba(120,173,255,.13);
+}
+
+html[data-home-mode="dark"] #alt-dashboard .booking-date-month {
+  color:var(--home-nav-active);
+}
+
+/* Event rows use the same date tile treatment as upcoming bookings. */
+#alt-dashboard .event-row {
+  grid-template-columns:36px minmax(0,1fr) auto;
+  gap:8px;
+}

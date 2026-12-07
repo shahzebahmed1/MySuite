@@ -43,14 +43,16 @@ function page({ file, title, active, breadcrumb, extraCss = [], extraJs = [], la
     'home-fit-overview.css?v=a54a2b9e8d12',
     'home-priority.css?v=booking-layout-switch-32',
     'pages.css?v=5',
-    ...extraCss
+    ...extraCss,
+    'home-sidebar-refinements.css?v=sidebar-refinements-5'
   ].map(h => `  <link href="${h}" rel="stylesheet"/>`).join('\n');
 
   const early = [
     'resident-shared-appearance.js?v=bbf62bc37dee',
     'home-preferences.js?v=01fd9f25cf9b',
     'home-dark-mode.js?v=f4466eadf92e',
-    'home-start-position.js?v=9f5832c5b76d'
+    'home-start-position.js?v=9f5832c5b76d',
+    'sidebar-status-badges.js?v=sidebar-status-badges-1'
   ].map(s => `  <script src="${s}"></script>`).join('\n');
 
   const deferred = [

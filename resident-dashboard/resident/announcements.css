@@ -8,7 +8,19 @@ body[data-breadcrumb="Announcements"] :is(.button, .nav-item, .sidebar-bottom, .
 .announcement-form textarea { resize: vertical; min-height: 150px; }
 .announcement-form textarea:focus-visible { outline: 3px solid #b87c48; outline-offset: 3px; }
 .announcement-error { margin: 0; padding: 10px 12px; border-radius: 9px; background: #f5e0d8; color: #8c3525; font-size: 14px; }
-.announcement-message { white-space: pre-wrap; overflow-wrap: anywhere; }
+.announcement-message { overflow-wrap: anywhere; line-height: 1.65; }
+.announcement-message p { margin: 0 0 13px; }
+.announcement-message p:last-child { margin-bottom: 0; }
+.announcement-message ul { display: grid; gap: 8px; margin: 0 0 15px; padding-left: 20px; }
+.announcement-message li { margin: 0; padding-left: 2px; }
+.announcement-message li::marker { color: var(--home-action); }
+.announcement-signature {
+  margin-top: 18px !important;
+  padding-top: 14px;
+  border-top: 1px solid var(--home-line);
+  color: var(--home-muted);
+}
+#modal { max-height: min(86dvh,720px); overflow: auto; }
 .announcement strong, .announcement small { overflow-wrap: anywhere; }
 
 .page-header {

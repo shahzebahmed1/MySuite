@@ -94,15 +94,17 @@
     return { updates, events, nextPayment, bookings, requests, violations, suite, fobs, parking, storage };
   }
 
-  function renderNoticeRow(item) {
-    const meta = item.type === 'event' && item.eventWhen
+  function renderNoticeRow(item, featured = false) {
+    const isEvent = item.type === 'event';
+    const meta = isEvent && item.eventWhen
       ? item.eventWhen
       : [item.category, typeof homeBriefAge === 'function' ? homeBriefAge(item.postedAt) : ''].filter(Boolean).join(' · ');
     return `<li>
-      <button class="alt-row" type="button" data-announcement="${esc(item.id)}">
+      <button class="alt-row${isEvent ? ' event-row' : ''}" type="button" data-announcement="${esc(item.id)}">
+        ${isEvent ? renderEventDate(item) : ''}
         <span class="alt-row-copy">
           <strong>${esc(item.title)}</strong>
-          <span>${esc(item.summary || item.body || '')}</span>
+          <span>${esc(featured === true ? item.cardPreview || item.cardBody || item.summary || item.body || '' : item.summary || item.body || '')}</span>
           <em>${esc(meta)}</em>
         </span>
         <i data-icon="chevron"></i>
@@ -147,6 +149,34 @@
     </li>`;
   }
 
+  function datePartsFromValue(value) {
+    const raw = String(value || '').trim();
+    if (!raw) return null;
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(raw) ? new Date(`${raw}T12:00:00`) : new Date(raw);
+    if (Number.isNaN(date.getTime())) return null;
+    return {
+      month: date.toLocaleDateString('en-CA', { month: 'short' }).toUpperCase(),
+      day: String(date.getDate()).padStart(2, '0'),
+      year: String(date.getFullYear()),
+      label: date.toLocaleDateString('en-CA', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
+    };
+  }
+
+  function bookingDateParts(row) { return datePartsFromValue(row?.date); }
+  function eventDateParts(item) { return datePartsFromValue(item?.eventDate || item?.date); }
+
+  function renderDateTile(parts) {
+    if (!parts) return '';
+    return `<span class="booking-date-tile" role="img" aria-label="${esc(parts.label)}">
+      <span class="booking-date-month" aria-hidden="true">${esc(parts.month)}</span>
+      <strong aria-hidden="true">${esc(parts.day)}</strong>
+      <small aria-hidden="true">${esc(parts.year)}</small>
+    </span>`;
+  }
+
+  function renderBookingDate(row) { return renderDateTile(bookingDateParts(row)); }
+  function renderEventDate(item) { return renderDateTile(eventDateParts(item)); }
+
   function renderBookingRow(entry) {
     const row = entry?.row || entry;
     const status = entry?.status || { label: 'Upcoming', pill: 'pending-badge' };
@@ -154,7 +184,8 @@
     const endLabel = entry?.end && typeof formatBookingClock === 'function' ? ` · Ends at ${formatBookingClock(entry.end)}` : '';
     const pillClass = status.pill === 'active-badge' ? 'is-done' : status.pill === 'soon-badge' ? 'is-needs' : 'is-progress';
     return `<li>
-      <a class="alt-row" href="amenities.html#mine">
+      <a class="alt-row booking-row" href="amenities.html#mine">
+        ${renderBookingDate(row)}
         <span class="alt-row-copy">
           <strong>${esc(row.amenity || 'Booking')}</strong>
           <span>${esc(when + endLabel)}</span>
@@ -175,7 +206,7 @@
     const updatesCard = `
         <section class="alt-card">
           <div class="alt-head"><h2>Community Updates</h2><a class="alt-link" href="announcements.html">View All <i data-icon="chevron"></i></a></div>
-          <ul class="alt-list">${d.updates.slice(0, 2).map(renderNoticeRow).join('') || '<li class="alt-empty">No updates right now.</li>'}</ul>
+          <ul class="alt-list">${d.updates.slice(0, 1).map(item => renderNoticeRow(item, true)).join('') || '<li class="alt-empty">No updates right now.</li>'}</ul>
         </section>`;
     const eventsAndBookings = `
         <div class="hero-split-pair">
@@ -376,7 +407,7 @@
           <div style="display:grid;gap:14px;">
             <section class="bubble-card">
               <div class="alt-head"><h2>Community Updates</h2><a class="alt-link" href="announcements.html">View All <i data-icon="chevron"></i></a></div>
-              <ul class="alt-list">${d.updates.slice(0, 2).map(renderNoticeRow).join('') || '<li class="alt-empty">No updates right now.</li>'}</ul>
+              <ul class="alt-list">${d.updates.slice(0, 1).map(item => renderNoticeRow(item, true)).join('') || '<li class="alt-empty">No updates right now.</li>'}</ul>
             </section>
             <section class="bubble-card">
               <div class="alt-head"><h2>My Service Requests</h2><a class="alt-link" href="service-requests.html">View All <i data-icon="chevron"></i></a></div>
@@ -406,7 +437,7 @@
         <div class="editorial-stream">
           <section class="editorial-section">
             <div class="alt-head"><h2>Community Updates</h2><a class="alt-link" href="announcements.html">View All Updates <i data-icon="chevron"></i></a></div>
-            <ul class="alt-list">${d.updates.slice(0, 2).map(renderNoticeRow).join('') || '<li class="alt-empty">No updates right now.</li>'}</ul>
+            <ul class="alt-list">${d.updates.slice(0, 1).map(item => renderNoticeRow(item, true)).join('') || '<li class="alt-empty">No updates right now.</li>'}</ul>
           </section>
           <section class="editorial-section">
             <div class="alt-head"><h2>Upcoming Events</h2><a class="alt-link" href="events.html">View Calendar <i data-icon="chevron"></i></a></div>
@@ -504,7 +535,7 @@
           <div style="display:grid;gap:16px;">
             <section class="forest-card">
               <div class="alt-head"><h2>Community Updates</h2><a class="alt-link" href="announcements.html">View All Updates <i data-icon="chevron"></i></a></div>
-              <ul class="alt-list">${d.updates.slice(0, 2).map(renderNoticeRow).join('') || '<li class="alt-empty">No updates right now.</li>'}</ul>
+              <ul class="alt-list">${d.updates.slice(0, 1).map(item => renderNoticeRow(item, true)).join('') || '<li class="alt-empty">No updates right now.</li>'}</ul>
             </section>
             <section class="forest-card">
               <div class="alt-head"><h2>My Service Requests</h2><a class="alt-link" href="service-requests.html">View All <i data-icon="chevron"></i></a></div>
