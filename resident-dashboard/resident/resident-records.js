@@ -36,22 +36,6 @@
   function ownRecords() {
     return account?.id && account?.suite ? getAbsencesForSuite(String(account.suite)) : [];
   }
-  function seedExamples() {
-    if (!account?.id || !account?.suite) return;
-    const key = `mysuite-record-absence-examples-v1-${account.id}`;
-    if (readSaved(key, false)) return;
-    const existing = getAbsences();
-    const examples = [
-      { awayFrom: offsetDay(-4), returnDate: offsetDay(5), holdPackages: true, checkResidence: true, waterOff: true, notes: 'Away visiting family. Please hold packages until I return.' },
-      { awayFrom: offsetDay(12), returnDate: offsetDay(25), holdPackages: true, checkResidence: false, waterOff: false, notes: 'Upcoming holiday travel. My emergency contact has a spare key.' },
-      { awayFrom: offsetDay(-30), returnDate: offsetDay(-20), holdPackages: false, checkResidence: true, waterOff: true, notes: 'Out of town for work.' }
-    ].map((entry, index) => ({ id: `record-absence-${account.id}-${index}`, suite: String(account.suite), residentName: account.name,
-      emergencyName: 'Taylor Morgan', emergencyPhone: '(403) 555-0198', createdAt: `${offsetDay(-35)}T10:00:00`, ...entry }));
-    const ids = new Set(existing.map(item => item.id));
-    existing.push(...examples.filter(item => !ids.has(item.id)));
-    localStorage.setItem(ABSENCE_STORAGE_KEY, JSON.stringify(existing));
-    localStorage.setItem(key, 'true');
-  }
   function render() {
     const query = search.value.trim().toLowerCase(), order = { active: 0, upcoming: 1, past: 2 };
     const all = ownRecords().sort((a, b) => order[recordStatus(a)] - order[recordStatus(b)]
@@ -97,7 +81,7 @@
   document.querySelector('#record-cancel').addEventListener('click', () => { form.reset(); showForm(false); });
   search.addEventListener('input', render);
   form.elements.awayFrom.addEventListener('change', () => { form.elements.returnDate.min = form.elements.awayFrom.value || today(); });
-  form.addEventListener('submit', event => {
+  form.addEventListener('submit', async event => {
     event.preventDefault(); if (sending) return; error.hidden = true;
     const fields = Object.fromEntries(new FormData(form));
     const controls = [...form.querySelectorAll('input, select, textarea, button')];
@@ -107,7 +91,7 @@
       if (fields.awayFrom < today()) throw new Error('Choose an away-from date of today or later.');
       const digits = fields.emergencyPhone.replace(/\D/g, '').length;
       if (digits < 7 || digits > 15) throw new Error('Enter a valid emergency contact phone number.');
-      const result = createAbsence({ ...fields, suite: account.suite, residentName: account.name,
+      const result = await createAbsence({ ...fields, suite: account.suite, residentName: account.name,
         holdPackages: fields.holdPackages === 'true', checkResidence: fields.checkResidence === 'true', waterOff: fields.waterOff === 'true' });
       if (!result.ok) throw new Error(result.message);
       form.reset(); search.value = ''; render(); showForm(false); toast('Absence notice sent.');
@@ -126,6 +110,6 @@
     const row = document.createElement('div'); row.className = 'record-page-title-row';
     heading.before(row); row.append(heading, newButton);
   });
-  try { seedExamples(); } catch { /* Render existing notices if demo storage is unavailable. */ }
+
   render();
 })();

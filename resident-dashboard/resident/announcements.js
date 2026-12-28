@@ -15,7 +15,7 @@ document.querySelectorAll('#announcement-form input, #announcement-form select, 
   control.disabled = !canPublish;
 });
 
-document.querySelector('#announcement-form')?.addEventListener('submit', event => {
+document.querySelector('#announcement-form')?.addEventListener('submit', async event => {
   event.preventDefault();
   if (!canPublishAnnouncements()) return;
   const form = event.currentTarget;
@@ -24,7 +24,7 @@ document.querySelector('#announcement-form')?.addEventListener('submit', event =
   error.hidden = true;
   button.disabled = true;
   try {
-    publishAnnouncement({
+    await publishAnnouncement({
       title: form.elements.namedItem('title').value,
       category: form.elements.namedItem('category').value,
       body: form.elements.namedItem('body').value

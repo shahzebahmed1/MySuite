@@ -18,70 +18,20 @@
     .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
   const account = typeof getCurrentResident === 'function' ? getCurrentResident() : null;
-  const fullName = account?.name || 'Maria Santos';
+  const fullName = account?.name || '';
   const [defaultFirst, ...restName] = fullName.split(/\s+/);
-  const defaultLast = restName.join(' ') || 'Santos';
-  const suite = account?.suite || '101';
-  const buildingName = (typeof MOCK_DATA !== 'undefined' && MOCK_DATA.building?.name) || 'The Point on the Bow';
+  const defaultLast = restName.join(' ') || '';
+  const suite = account?.suite || '';
+  const buildingName = (typeof MOCK_DATA !== 'undefined' && MOCK_DATA.building?.name) || '';
 
-  const STATE_KEY = 'mysuite-my-account-state-v1';
-  const defaultState = {
-    profile: {
-      unit: suite,
-      firstName: defaultFirst,
-      lastName: defaultLast,
-      company: '',
-      dob: '1988-06-14',
-      userGroup: 'Owners · Board Member',
-      email: 'maria.santos@mysuite.demo',
-      notifications: 'Subscribed',
-      assistance: 'No',
-      hideLobby: 'No',
-      language: 'English'
-    },
-    phones: [
-      { type: 'Cell / Mobile', number: '(403) 555-0148', notes: 'Primary SMS & Buzzer' },
-      { type: 'Home', number: '(403) 555-0192', notes: '' },
-      { type: 'Work', number: '(403) 555-0175', notes: 'Weekdays 9–5' }
-    ],
-    consents: [
-      { response: 'Yes', date: '2024-04-04', form: 'Electronic consent for legal documents' },
-      { response: 'Yes', date: '2025-02-08', form: 'Electronic consent for AGM notices' }
-    ],
-    emergencyContacts: [
-      { name: 'Elena Santos', relation: 'Sister', phone: '(403) 555-0188', email: 'elena.santos@email.com', notes: 'Has spare suite key' },
-      { name: 'Daniel Ortiz', relation: 'Friend', phone: '(403) 555-0131', email: 'd.ortiz@email.com', notes: 'Local contact in Calgary' }
-    ],
-    vehicles: [
-      { makeModel: '2023 Honda CR-V', color: 'Silver', plate: 'AB-7421', stall: 'P2 · Stall 114' }
-    ],
-    pets: [
-      { name: 'Milo', species: 'Dog · Golden Retriever', age: '4 years', tag: 'Tag #P-204', status: 'Approved' }
-    ],
-    authorizations: [
-      { person: 'Elena Santos', role: 'Family', access: 'Unrestricted Suite Entry', valid: 'Ongoing' },
-      { person: 'CleanSpace Services', role: 'Contractor', access: 'Thu 10:00 AM – 12:00 PM', valid: 'Until Dec 31, 2026' }
-    ],
-    twoFactor: {
-      smsEnabled: true,
-      appEnabled: false,
-      phone: '(403) 555-0148'
-    }
+  let state = portal.profile || {
+    profile:{unit:suite,firstName:defaultFirst,lastName:defaultLast,company:'',dob:'',userGroup:account.title,email:'',notifications:'Subscribed',assistance:'No',hideLobby:'No',language:'English'},
+    phones:[],consents:[],emergencyContacts:[],vehicles:[],pets:[],authorizations:[],twoFactor:{smsEnabled:false,appEnabled:false,phone:''}
   };
-
-  function loadState() {
-    try {
-      const raw = localStorage.getItem(STATE_KEY);
-      if (!raw) return structuredClone(defaultState);
-      return { ...structuredClone(defaultState), ...JSON.parse(raw) };
-    } catch (_) {
-      return structuredClone(defaultState);
-    }
-  }
-
-  let state = loadState();
-  function saveState() {
-    try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (_) {}
+  state.profile.userGroup=account.title;
+  async function saveState() {
+    try { await sendAction('profile',{state}); }
+    catch(error){alert(error.message);location.reload();throw error;}
   }
 
   function activeTabFromHash() {
@@ -189,13 +139,8 @@
   function renderFobs() {
     const fobs = (typeof MOCK_DATA !== 'undefined' && Array.isArray(MOCK_DATA.activeFobs))
       ? MOCK_DATA.activeFobs
-      : ['1483', '2948'];
-    const items = [
-      ...fobs.map((num, idx) => ({ type: 'Key Fob', code: `Fob #${num}`, access: 'Main Lobby, Elevator, Amenities', holder: idx === 0 ? fullName : 'Elena Santos (Guest)', status: 'Active' })),
-      { type: 'Garage Remote', code: 'Remote #R-412', access: 'P2 Underground Gate · Stall 114', holder: fullName, status: 'Active' },
-      { type: 'Mailbox Key', code: `Key #M-${suite}`, access: `Lobby Mailroom Box ${suite}`, holder: fullName, status: 'Issued' },
-      { type: 'Buzzer Code', code: '#1018', access: 'Calls (403) 555-0148', holder: `Suite ${suite}`, status: 'Active' }
-    ];
+      : [];
+    const items = fobs.map(num=>({type:'Key Fob',code:`Fob #${num}`,access:'Main Lobby, Elevator, Amenities',holder:fullName,status:'Active'}));
     return `
       <section class="page-panel">
         <div class="acct-card-head">
@@ -235,10 +180,8 @@
       <section class="page-panel">
         <div class="acct-card-head"><h2>Common Elements &amp; Exclusive-Use Allocations</h2></div>
         <div class="acct-kv-list">
-          <div class="acct-kv-row"><span>Parking Stall</span><strong>P2 · Stall 114 (EV Ready)</strong></div>
-          <div class="acct-kv-row"><span>Storage Locker</span><strong>Locker 2B (Level P2)</strong></div>
-          <div class="acct-kv-row"><span>Bike Rack</span><strong>Rack B-18 (Main Garage)</strong></div>
-          <div class="acct-kv-row"><span>Private Balcony</span><strong>South-facing Terrace · Suite ${esc(suite)}</strong></div>
+          <div class="acct-kv-row"><span>Parking Stall</span><strong>${esc(portal.suiteDetails?.parking || 'Unassigned')}</strong></div>
+          <div class="acct-kv-row"><span>Storage Locker</span><strong>${esc(portal.suiteDetails?.storage || 'Unassigned')}</strong></div>
         </div>
       </section>`;
   }
@@ -269,10 +212,7 @@
           <table class="acct-table">
             <thead><tr><th>Asset</th><th>Location</th><th>Model / Serial</th><th>Last Inspected</th></tr></thead>
             <tbody>
-              <tr><td><strong>Heat Pump / HVAC</strong></td><td>Utility Closet</td><td>Carrier #HP-1014</td><td>2026-09-15</td></tr>
-              <tr><td><strong>Smart Thermostat</strong></td><td>Living Room</td><td>Ecobee Pro · EB-4410</td><td>2026-09-15</td></tr>
-              <tr><td><strong>Water Leak Sensor</strong></td><td>Kitchen &amp; Primary Bath</td><td>FloSmart · FS-882</td><td>2026-10-02</td></tr>
-              <tr><td><strong>Smoke &amp; CO Detector</strong></td><td>Hallway</td><td>Kidde Hardwired #K-101</td><td>2026-10-18</td></tr>
+              <tr><td colspan="4">No equipment records for this suite.</td></tr>
             </tbody>
           </table>
         </div>
@@ -357,7 +297,7 @@
     render();
   });
 
-  contentEl.addEventListener('click', event => {
+  contentEl.addEventListener('click', async event => {
     const toastBtn = event.target.closest('[data-acct-toast]');
     if (toastBtn) {
       showToast(toastBtn.dataset.acctToast);
@@ -369,12 +309,12 @@
 
     if (action === 'toggle-sms') {
       state.twoFactor.smsEnabled = !state.twoFactor.smsEnabled;
-      saveState();
+      await saveState();
       render();
       showToast(state.twoFactor.smsEnabled ? 'SMS 2FA enabled.' : 'SMS 2FA disabled.');
     } else if (action === 'toggle-app') {
       state.twoFactor.appEnabled = !state.twoFactor.appEnabled;
-      saveState();
+      await saveState();
       render();
       showToast(state.twoFactor.appEnabled ? 'Authenticator app enabled.' : 'Authenticator app disabled.');
     } else if (action === 'edit-profile' && typeof openModal === 'function') {
@@ -388,14 +328,14 @@
           <button type="submit" class="acct-btn">Save Changes</button>
         </form>
       `);
-      document.querySelector('#acct-profile-form')?.addEventListener('submit', e => {
+      document.querySelector('#acct-profile-form')?.addEventListener('submit', async e => {
         e.preventDefault();
         const fd = new FormData(e.target);
         state.profile.email = String(fd.get('email') || p.email);
         state.profile.language = String(fd.get('language') || p.language);
         state.profile.assistance = String(fd.get('assistance') || p.assistance);
         state.profile.hideLobby = String(fd.get('hideLobby') || p.hideLobby);
-        saveState();
+        await saveState();
         document.querySelector('#modal')?.close();
         render();
         showToast('Profile updated.');
@@ -409,17 +349,33 @@
           <button type="submit" class="acct-btn">Add Phone</button>
         </form>
       `);
-      document.querySelector('#acct-phone-form')?.addEventListener('submit', e => {
+      document.querySelector('#acct-phone-form')?.addEventListener('submit', async e => {
         e.preventDefault();
         const fd = new FormData(e.target);
         state.phones.push({ type: String(fd.get('type')), number: String(fd.get('number')), notes: String(fd.get('notes') || '') });
-        saveState();
+        await saveState();
         document.querySelector('#modal')?.close();
         render();
         showToast('Phone number added.');
       });
     } else if (typeof openModal === 'function') {
-      showToast('Use the portal form to add or update this record.');
+      const config={
+        'add-contact':['Emergency contact','emergencyContacts',{name:'Name',relation:'Relationship',phone:'Phone',email:'Email',notes:'Notes'}],
+        'add-vehicle':['Vehicle','vehicles',{makeModel:'Make and model',color:'Colour',plate:'Licence plate',stall:'Parking stall'}],
+        'add-pet':['Pet','pets',{name:'Name',species:'Species and breed',age:'Age',tag:'Tag'}],
+        'add-auth':['Authorization','authorizations',{person:'Name',role:'Relationship',access:'Access details',valid:'Valid until'}]
+      }[action];
+      if(!config)return;
+      const [label,key,fields]=config;
+      openModal(label,`<form class="acct-form" id="account-record">${Object.entries(fields).map(([k,v])=>`<label class="acct-field">${v}<input name="${k}" maxlength="180" ${['notes','email','tag','stall'].includes(k)?'':'required'}></label>`).join('')}<button class="acct-btn">Save</button></form>`);
+      document.querySelector('#account-record').onsubmit=async e=>{
+        e.preventDefault();
+        const row=Object.fromEntries(new FormData(e.target));
+        if(key==='pets')row.status='Registered';
+        state[key].push(row);
+        await saveState();
+        document.querySelector('#modal').close();render();showToast(label+' saved.');
+      };
     }
   });
 

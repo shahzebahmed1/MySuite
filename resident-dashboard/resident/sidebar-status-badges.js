@@ -24,9 +24,9 @@
     try {
       const suite = String(getCurrentResident?.()?.suite || '');
       const mine = item => !suite || String(item.suite || '') === suite;
-      packages = (typeof getPackages === 'function' ? getPackages() : [])
+      packages = recordsOf('package')
         .filter(item => item.status === 'pending' && mine(item)).length;
-      requests = (typeof getMaintenance === 'function' ? getMaintenance() : [])
+      requests = recordsOf('request')
         .filter(item => item.status !== 'completed' && mine(item)).length;
     } catch { /* Sidebar counts are optional when local records are unavailable. */ }
 

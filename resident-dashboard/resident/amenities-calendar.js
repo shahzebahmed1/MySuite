@@ -16,9 +16,7 @@
   }
   function rows() {
     const stored = getAmenityBookings();
-    const ids = new Set(stored.map(row => row.id));
-    return [...stored, ...demoAmenityActiveBookings(), ...demoAmenityPastBookings()]
-      .filter(row => row.status === 'confirmed' && (stored.includes(row) || !ids.has(row.id)))
+    return stored.filter(row=>row.status==='confirmed')
       .filter(row => filter.value === 'all' || row.amenity === filter.value)
       .map(row => ({ amenity: row.amenity, date: row.date, endDate: row.endDate || row.date,
         startTime: row.startTime, endTime: row.endTime, daily: row.bookingType === 'daily',

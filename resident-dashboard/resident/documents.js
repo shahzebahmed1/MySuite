@@ -189,6 +189,9 @@
   }
 
   function openPreview(id) {
+    trackView('document',id);
+    const upload=BUILDING_DOCUMENTS.find(d=>d.id===id)?.attachments?.[0];
+    if(upload){location.href='/api/files/'+upload.id;return;}
     const doc = BUILDING_DOCUMENTS.find(d => d.id === id);
     if (!doc) return;
     lastFocus = document.activeElement;
@@ -225,6 +228,8 @@
   }
 
   function downloadPdf(doc) {
+    trackView('document',doc.id);
+    if(doc.attachments?.length){location.href='/api/files/'+doc.attachments[0].id;return;}
     const url = URL.createObjectURL(buildDocumentPdfBlob(doc));
     const a = document.createElement('a');
     a.href = url; a.download = doc.filename || 'document.pdf';

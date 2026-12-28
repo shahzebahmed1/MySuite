@@ -8,9 +8,9 @@
 
   const money = new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD' });
   const account = typeof getCurrentResident === 'function' ? getCurrentResident() : null;
-  const residentName = account?.name || 'Maria Santos';
-  const suite = account?.suite || '101';
-  const building = (typeof MOCK_DATA !== 'undefined' && MOCK_DATA.building?.name) || 'The Point on the Bow';
+  const residentName = account?.name || '';
+  const suite = account?.suite || '';
+  const building = (typeof MOCK_DATA !== 'undefined' && MOCK_DATA.building?.name) || '';
 
   const STORAGE_KEY = 'mysuite-resident-payments-state-v1';
   const rawPayments = (typeof MOCK_DATA !== 'undefined' && Array.isArray(MOCK_DATA.payments))
@@ -23,32 +23,20 @@
       id: p.id || `chg-${Math.random().toString(36).slice(2, 7)}`,
       label: p.label || 'Monthly Condo Assessment',
       note: `Suite ${suite} · Regular assessment`,
-      dueDate: p.dueDate || '2026-12-01',
-      amountCents: Number(p.amountCents || 61200),
+      dueDate: p.dueDate || '',
+      amountCents: Number(p.amountCents || 0),
       selected: true,
-      payCents: Number(p.amountCents || 61200)
+      payCents: Number(p.amountCents || 0)
     }));
-
-  if (!defaultCharges.length) {
-    defaultCharges.push({
-      id: 'chg-dec-2026',
-      label: 'December Condo Assessment',
-      note: `Suite ${suite} · Regular monthly fee`,
-      dueDate: '2026-12-01',
-      amountCents: 61200,
-      selected: true,
-      payCents: 61200
-    });
-  }
 
   const defaultHistory = rawPayments
     .filter(p => p.status === 'paid')
     .map(p => ({
       id: p.id || `hist-${Math.random().toString(36).slice(2, 7)}`,
       label: p.label || 'Monthly Condo Assessment',
-      paidOn: p.paidOn || '2026-11-01',
-      method: 'TD Checking •••• 4821',
-      amountCents: Number(p.amountCents || 61200)
+      paidOn: p.paidOn || '',
+      method: p.method || 'Demo payment',
+      amountCents: Number(p.amountCents || 0)
     }));
 
   const defaultState = {
@@ -62,23 +50,12 @@
     autoPay: true
   };
 
-  function loadState() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return structuredClone(defaultState);
-      return { ...structuredClone(defaultState), ...JSON.parse(raw) };
-    } catch (_) {
-      return structuredClone(defaultState);
-    }
-  }
-
-  let state = loadState();
+  let state = {...defaultState,...recordsOf('profile')[0]?.preferences};
   let activeTab = 'pay';
-
-  function saveState() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+  function saveState(){
+    const {methods,autoPay,selectedMethodId}=state;
+    return sendAction('preferences',{state:{methods,autoPay,selectedMethodId}}).catch(err=>showToast(err.message));
   }
-
   function showToast(msg) {
     const toast = document.querySelector('#toast');
     if (!toast) return;
@@ -277,7 +254,6 @@
     if (!chg) return;
     const val = Math.round(Math.max(0, Math.min(chg.amountCents / 100, Number(amtInput.value) || 0)) * 100);
     chg.payCents = val;
-    saveState();
     const { totalCents } = calcTotals();
     const totalEl = document.querySelector('#pay-total-amount');
     const btnEl = document.querySelector('#pay-submit-btn');
@@ -341,28 +317,10 @@
     if (event.target.closest('#pay-submit-btn')) {
       const { totalCents, method } = calcTotals();
       if (totalCents <= 0) return;
-      const today = new Date().toISOString().slice(0, 10);
-      const remaining = [];
-      for (const c of state.charges) {
-        if (!c.selected || c.payCents <= 0) {
-          remaining.push(c);
-        } else {
-          state.history.unshift({
-            id: `hist-${Date.now()}-${c.id}`,
-            label: c.label,
-            paidOn: today,
-            method: method?.label || 'TD Checking •••• 4821',
-            amountCents: c.payCents
-          });
-          if (c.payCents < c.amountCents) {
-            remaining.push({ ...c, amountCents: c.amountCents - c.payCents, payCents: c.amountCents - c.payCents });
-          }
-        }
-      }
-      state.charges = remaining;
-      saveState();
-      render();
-      showToast(`Payment of ${money.format(totalCents / 100)} submitted.`);
+      const button=event.target.closest('#pay-submit-btn');
+      button.disabled=true;
+      const charges=state.charges.filter(c=>c.selected&&c.payCents>0).map(c=>({id:c.id,amount:c.payCents}));
+      sendAction('pay',{charges,method:method.label}).then(()=>location.reload()).catch(err=>{button.disabled=false;showToast(err.message);});
     }
   });
 

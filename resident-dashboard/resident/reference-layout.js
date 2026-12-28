@@ -4,6 +4,10 @@
   root.setAttribute('data-reference-layout', '');
   root.dataset.communityUnderline = 'full';
   const badgeKey = 'mysuite-resident-board-badge-visible';
+  if (portal.me.role !== 'board') {
+    root.dataset.boardBadgeVisible = 'false';
+    return;
+  }
   let boardVisible = true;
   try { boardVisible = localStorage.getItem(badgeKey) !== 'false'; } catch {}
   root.dataset.boardBadgeVisible = String(boardVisible);

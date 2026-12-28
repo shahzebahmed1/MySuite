@@ -1,61 +1,9 @@
-/* Local amenity booking demo. Production must enforce ownership, availability,
-   and concurrent reservations through an authenticated booking API. */
+/* Client-side booking checks. The server validates ownership and conflicts again. */
 const AMENITY_STORAGE_KEY = 'mysuite-amenity-bookings-v1';
 const AMENITY_BOOKING_HOURS = { start: '08:00', end: '22:00' };
 const amenityMinuteOfDay = time => Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
 const amenityTimeOfDay = minutes => `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
-const BOOKABLE_AMENITIES = {
-  'common-area': { name: 'Common area', icon: 'users', feeCents: 2000 },
-  pool: { name: 'Pool', icon: 'pool', feeCents: 2000 },
-  'daily-rental': { name: 'Daily rental', icon: 'building', feeCents: 12000, bookingType: 'daily', rateUnit: 'day' },
-  // Temporary options for previewing a larger amenities grid.
-  'guest-suite-test': { name: 'Guest suite', icon: 'building', feeCents: 2000, bookingType: 'daily', test: true },
-  'pool-2-test': { name: 'Pool #2', icon: 'pool', feeCents: 2000, test: true },
-  'common-area-2-test': { name: 'Common area #2', icon: 'users', feeCents: 2000, test: true },
-  'gym-test': { name: 'Gym', icon: 'activity', feeCents: 2000, test: true },
-  'games-room-test': { name: 'Games room', icon: 'users', feeCents: 2000, test: true },
-  'meeting-room-test': { name: 'Meeting room', icon: 'users', feeCents: 2000, test: true }
-};
-
-/* Display-only samples. These never reserve a space or affect availability. */
-function demoAmenityActiveBookings() {
-  const resident = amenityResident();
-  const today = amenityNowParts().date;
-  return [1, 3, 7].map((daysAhead, index) => {
-    const date = new Date(`${today}T12:00:00Z`);
-    date.setUTCDate(date.getUTCDate() + daysAhead);
-    return {
-      id: `amenity-demo-active-${resident.id}-${index + 1}`,
-      amenity: index === 1 ? 'pool' : 'common-area',
-      date: date.toISOString().slice(0, 10), startTime: '14:00', endTime: '15:00',
-      residentId: resident.id, suite: resident.suite, status: 'confirmed',
-      feeCents: 2000, currency: 'CAD', demo: true
-    };
-  });
-}
-
-function demoAmenityPastBookings() {
-  const resident = amenityResident();
-  const today = amenityNowParts().date;
-  return Array.from({ length: 20 }, (_, index) => {
-    const date = new Date(`${today}T12:00:00Z`);
-    date.setUTCDate(date.getUTCDate() - index - 1);
-    const created = new Date(date);
-    created.setUTCDate(created.getUTCDate() - 3);
-    created.setUTCHours(17, 30, 0, 0);
-    const cancelled = index % 4 === 2;
-    return {
-      id: `amenity-demo-past-${resident.id}-${index + 1}`,
-      amenity: index % 2 === 0 ? 'common-area' : 'pool',
-      date: date.toISOString().slice(0, 10), startTime: '14:00', endTime: '15:00',
-      residentId: resident.id, suite: resident.suite, status: cancelled ? 'cancelled' : 'confirmed',
-      cancelledAt: cancelled ? new Date(created.getTime() + 86400000).toISOString() : undefined,
-      feeCents: 2000, currency: 'CAD', demo: true,
-      createdAt: created.toISOString(), notes: index % 2 === 0 ? 'Family gathering' : 'Afternoon swim'
-    };
-  });
-}
-
+const BOOKABLE_AMENITIES=portal.amenities;
 function formatAmenityPrice(cents) {
   return new Intl.NumberFormat('en-CA', {
     style: 'currency', currency: 'CAD', minimumFractionDigits: cents % 100 === 0 ? 0 : 2
@@ -84,61 +32,13 @@ function amenityNowParts(now = new Date()) {
 
 function amenityResident() {
   const account = getSessionAccount('resident');
-  if (document.body.dataset.portalRole !== 'resident' || account?.role !== 'resident' || !account.id || !account.suite) {
+  if (!portal.me.resident || !account.suite) {
     throw new Error('Sign in to your resident portal to book an amenity.');
   }
   return account;
 }
 
-function getAmenityBookings() {
-  try {
-    const raw = localStorage.getItem(AMENITY_STORAGE_KEY);
-    const rows = raw === null ? [] : JSON.parse(raw);
-    if (!Array.isArray(rows) || rows.some(row => !row || typeof row !== 'object' || !row.id)) throw new Error();
-    if (!rows.some(row => row.availabilityExample)) {
-      rows.push(...amenityAvailabilityExamples());
-      localStorage.setItem(AMENITY_STORAGE_KEY, JSON.stringify(rows));
-    }
-    return rows;
-  } catch {
-    throw new Error('Could not load bookings from this browser. Please try again.');
-  }
-}
-
-function amenityAvailabilityExamples(now = amenityNowParts()) {
-  const dateAt = offset => {
-    const date = new Date(`${now.date}T12:00:00Z`);
-    date.setUTCDate(date.getUTCDate() + offset);
-    return date.toISOString().slice(0, 10);
-  };
-  const examples = [];
-  const base = { residentId: 'availability-example-resident', suite: '402', status: 'confirmed', availabilityExample: true, createdAt: new Date().toISOString() };
-  for (const [amenity, config] of Object.entries(BOOKABLE_AMENITIES)) {
-    if (config.bookingType === 'daily') {
-      const stays = amenity === 'daily-rental' ? [[0, 2], [5, 8]] : [[1, 4], [7, 9]];
-      stays.forEach(([start, end], index) => {
-        const checkInDate = dateAt(start), checkOutDate = dateAt(end);
-        examples.push({ ...base, id: `availability-example-${amenity}-${checkInDate}-${index}`, amenity, bookingType: 'daily', checkInDate, checkOutDate,
-          date: checkInDate, endDate: checkOutDate, startTime: '00:00', endTime: '00:00', feeCents: amenityPricing([amenity], { checkInDate, checkOutDate }).totalCents, currency: 'CAD' });
-      });
-      continue;
-    }
-    for (let offset = 0; offset < 14; offset++) {
-      const slots = offset === 4 ? [['08:00', '22:00']] : amenity === 'pool' || amenity === 'pool-2-test' ? [['11:00', '13:00']]
-        : amenity === 'common-area' ? [['16:00', '19:00']] : [['10:00', '12:00'], ['15:00', '17:00']];
-      slots.forEach(([startTime, endTime], index) => examples.push({ ...base, id: `availability-example-${amenity}-${dateAt(offset)}-${index}`,
-        amenity, date: dateAt(offset), startTime, endTime, feeCents: config.feeCents, currency: 'CAD' }));
-    }
-  }
-  return examples;
-}
-
-function saveAmenityBookings(rows) {
-  amenityResident();
-  try { localStorage.setItem(AMENITY_STORAGE_KEY, JSON.stringify(rows)); }
-  catch { throw new Error('Could not save your booking. Browser storage may be full or unavailable.'); }
-}
-
+function getAmenityBookings(){return portal.bookings;}
 function amenityBookingIsUpcoming(booking, now = amenityNowParts()) {
   return booking.status === 'confirmed' && `${booking.endDate || booking.date}T${booking.endTime}` > `${now.date}T${now.time}`;
 }
@@ -227,41 +127,11 @@ function amenityBookingsOverlap(candidate, row) {
     && `${row.date}T${row.startTime}` < `${candidate.endDate || candidate.date}T${candidate.endTime}`;
 }
 
-function createAmenityBooking(values, now = amenityNowParts()) {
-  return createAmenityBookings({ ...values, amenities: [values.amenity] }, now)[0];
+async function createAmenityBooking(values){
+  const candidate=validateAmenityBooking(values);
+  portal.bookings.unshift(await sendAction('booking',candidate));
 }
-
-function validateAmenityBookings(values, now = amenityNowParts()) {
-  if (!Array.isArray(values.amenities) || !values.amenities.length || values.amenities.some(id => !Object.hasOwn(BOOKABLE_AMENITIES, id))) {
-    throw new Error('Choose at least one available amenity.');
-  }
-  return [...new Set(values.amenities)].map(amenity => {
-    try { return validateAmenityBooking({ ...values, amenity }, now); }
-    catch (error) { throw new Error(`${BOOKABLE_AMENITIES[amenity].name}: ${error.message}`); }
-  });
-}
-
-function createAmenityBookings(values, now = amenityNowParts()) {
-  const resident = amenityResident();
-  // Validate every selected space before writing any reservations.
-  const candidates = validateAmenityBookings(values, now);
-  const rows = getAmenityBookings();
-  const bookings = candidates.map(candidate => ({
-    id: `amenity-${crypto.randomUUID()}`, ...candidate,
-    feeCents: amenityPricing([candidate.amenity], candidate).totalCents, currency: 'CAD',
-    ...(BOOKABLE_AMENITIES[candidate.amenity].rateUnit === 'day' ? { dailyRateCents: BOOKABLE_AMENITIES[candidate.amenity].feeCents, rentalDays: amenityPricing([candidate.amenity], candidate).items[0].quantity } : {}),
-    residentId: resident.id, suite: resident.suite, status: 'confirmed', createdAt: new Date().toISOString()
-  }));
-  saveAmenityBookings([...rows, ...bookings]);
-  return bookings;
-}
-
-function cancelAmenityBooking(id) {
-  const resident = amenityResident();
-  const rows = getAmenityBookings();
-  const booking = rows.find(row => row.id === id && row.residentId === resident.id);
-  if (!booking || !amenityBookingIsUpcoming(booking)) throw new Error('This booking cannot be cancelled.');
-  booking.status = 'cancelled';
-  booking.cancelledAt = new Date().toISOString();
-  saveAmenityBookings(rows);
+async function cancelAmenityBooking(id){
+  const result=await sendAction('cancel',{id});
+  Object.assign(portal.bookings.find(row=>row.id===id),result);
 }

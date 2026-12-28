@@ -404,7 +404,19 @@ function shiftCalendar(delta) {
 function openEvent(id) {
   const item = normalizeBuildingEvent(findAnnouncementById(id));
   if (!item || !isBuildingEvent(item)) return;
-  openModal(item.title, eventDetailHtml(item));
+  const reg=recordsOf('registration').find(r=>r.eventId===id);
+  const active=reg?.status==='registered';
+  const canJoin=reg?.status!=='attended'&&item.eventDate.slice(0,10)>=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Edmonton'}).format(new Date());
+  openModal(item.title,eventDetailHtml(item)+(canJoin?`<button class="ms-button" id="rsvp">${active?'Cancel registration':'Register for event'}</button>`:''));
+  document.querySelector('#rsvp')?.addEventListener('click',async event=>{
+    event.target.disabled=true;
+    try{
+      const saved=await sendAction('register',{id,register:!active});
+      if(reg)Object.assign(reg,saved);else portal.items.push(saved);
+      document.querySelector('#modal').close();
+      toast(active?'Registration cancelled.':'Registration saved.');
+    }catch(err){event.target.disabled=false;toast(err.message);}
+  });
 }
 
 function initialState() {

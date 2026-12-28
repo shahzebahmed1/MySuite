@@ -84,12 +84,12 @@
       : [];
     const violations = typeof homeViolations === 'function' ? homeViolations() : [];
     const resident = typeof getCurrentResident === 'function' ? getCurrentResident() : null;
-    const suite = resident?.suite || '101';
+    const suite = resident?.suite || '';
     const fobs = (typeof MOCK_DATA !== 'undefined' && Array.isArray(MOCK_DATA.activeFobs))
       ? MOCK_DATA.activeFobs.map(f => `Fob #${f}`).join(', ')
-      : 'Fob #1483, Fob #2948';
-    const parking = (typeof MOCK_DATA !== 'undefined' && MOCK_DATA.suiteDetails?.parking) || 'P2 · Stall 114';
-    const storage = (typeof MOCK_DATA !== 'undefined' && MOCK_DATA.suiteDetails?.storage) || 'Locker 2B';
+      : 'None';
+    const parking = (typeof MOCK_DATA !== 'undefined' && MOCK_DATA.suiteDetails?.parking) || 'Unassigned';
+    const storage = (typeof MOCK_DATA !== 'undefined' && MOCK_DATA.suiteDetails?.storage) || 'Unassigned';
 
     return { updates, events, nextPayment, bookings, requests, violations, suite, fobs, parking, storage };
   }
@@ -135,13 +135,13 @@
   function renderRequestRow(req) {
     const done = req.status === 'completed';
     const pillClass = done ? 'is-done' : 'is-needs';
-    const label = done ? 'Completed' : req.status === 'in-progress' ? 'In progress' : 'Submitted';
+    const label = done ? 'Completed' : ({'in-progress':'In progress','scheduled':'Scheduled','awaiting-parts':'Awaiting parts','on-hold':'On hold'}[req.status] || 'Submitted');
     return `<li>
       <button class="alt-row" type="button" data-request="${esc(req.id)}">
         <span class="alt-row-copy">
           <strong>${esc(req.title || req.category || 'Service request')}</strong>
           <span>${esc(req.note || '')}</span>
-          <em>Suite ${esc(req.suite || '101')}</em>
+          <em>Suite ${esc(req.suite || '')}</em>
         </span>
         <span class="home-pill ${pillClass}">${esc(label)}</span>
       </button>
@@ -232,7 +232,7 @@
     const payLabel = d.nextPayment ? formatMoney(d.nextPayment.amountCents) : '$0.00';
     const paySub = d.nextPayment ? `Due ${shortDate(d.nextPayment.dueDate)}` : 'Paid in full';
     const resident = typeof getCurrentResident === 'function' ? getCurrentResident() : null;
-    const firstName = (resident?.name || 'Maria').split(/\s+/)[0];
+    const firstName = (resident?.name || 'Resident').split(/\s+/)[0];
     const isSplitShop = document.body.dataset.shopPlacement === 'split';
     const isFullHero = !reference && document.body.dataset.heroWidth === 'full';
     const updatesCard = `
@@ -327,7 +327,7 @@
             <div class="hero-suite-head">
               <div class="hero-suite-title-row">
                 <h1 ${pillAttrs('welcome')}>Welcome Home, ${esc(firstName)}</h1>
-                <span class="hero-role-badge">
+                ${portal.me.role === "board" ? `<span class="hero-role-badge">` : `<span hidden style="display:none">`}
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
                     <path d="m9 12 2 2 4-4"/>
@@ -371,7 +371,7 @@
           <div class="hero-payment-row">
             <div class="hero-payment-copy">
               <strong class="hero-pay-amount">${esc(payLabel)}</strong>
-              <small class="hero-pay-due">Condo Fee · ${esc(paySub)}</small>
+              <small class="hero-pay-due">${d.nextPayment?esc(d.nextPayment.label)+' \u00b7 ':''}${esc(paySub)}</small>
             </div>
             <a class="alt-btn-primary" href="payments.html">Make Payment</a>
           </div>
@@ -471,7 +471,7 @@
   /* Option 4: Framed White Shell + Editorial Split */
   function renderOption4(d) {
     const payLabel = d.nextPayment ? formatMoney(d.nextPayment.amountCents) : '$0.00';
-    const paySub = d.nextPayment ? `Condo Fee · Due ${shortDate(d.nextPayment.dueDate)}` : 'Paid in full';
+    const paySub = d.nextPayment ? `${esc(d.nextPayment.label)} · Due ${shortDate(d.nextPayment.dueDate)}` : 'Paid in full';
     return `
       <div class="editorial-grid">
         <div class="editorial-stream">
@@ -526,7 +526,7 @@
     const openRequests = d.requests.filter(r => r.status !== 'completed');
     const openViolations = d.violations.filter(v => v.status !== 'paid');
     const resident = typeof getCurrentResident === 'function' ? getCurrentResident() : null;
-    const firstName = (resident?.name || 'Maria').split(/\s+/)[0];
+    const firstName = (resident?.name || 'Resident').split(/\s+/)[0];
 
     return `
       <div class="forest-wrap">

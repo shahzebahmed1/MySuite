@@ -2,10 +2,24 @@
   "name": "resident-home-dashboard",
   "version": "1.0.0",
   "private": true,
-  "description": "Standalone MySuite resident dashboard for condominium updates",
+  "description": "MySuite community portal and development API",
   "scripts": {
+    "reset-demo": "node backend/reset-demo.mjs --archive",
+    "setup": "node backend/setup.mjs",
+    "test": "node --test tests/*.test.mjs",
     "start": "node server.mjs",
     "dev": "node server.mjs"
   },
-  "engines": { "node": ">=18" }
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.3",
+    "exceljs": "^4.4.0",
+    "express": "^5.3.0",
+    "prisma": "^6.19.3"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3"
+  }
 }

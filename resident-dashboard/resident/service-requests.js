@@ -1,4 +1,4 @@
-/* Service Requests uses the same local request store as the resident dashboard. */
+/* Service requests share the authenticated resident snapshot. */
 (() => {
   const search = document.querySelector('#service-search');
   const status = document.querySelector('#service-status');
@@ -13,7 +13,7 @@
   const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[char]);
-  const labels = { pending: 'Submitted', 'in-progress': 'In progress', completed: 'Completed' };
+  const labels = { pending: 'Submitted', 'in-progress': 'In progress', scheduled:'Scheduled', 'awaiting-parts':'Awaiting parts', 'on-hold':'On hold',completed: 'Completed' };
   const dateFormat = new Intl.DateTimeFormat('en-CA', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/Edmonton' });
   function date(value) {
     const parsed = new Date(value);
@@ -39,7 +39,7 @@
       <time datetime="${escape(item.reportedAt)}">${escape(date(item.reportedAt))}</time>
       <span class="service-status is-${escape(item.status)}">${escape(labels[item.status] || 'Submitted')}</span>
       <span class="sr-exp-chevron" aria-hidden="true"><i data-icon="chevron"></i></span></summary>
-      <div class="service-request-details"><h3>Detailed Description</h3><p>${escape(item.note || 'No additional details provided.')}</p><dl><div><dt>Resident</dt><dd>${escape(item.residentName || getCurrentResident()?.name)} · Suite ${escape(item.suite)}</dd></div><div><dt>Submitted by</dt><dd>${escape(item.reportedBy || 'Not recorded')}</dd></div><div><dt>Priority</dt><dd>${escape(({low: 'Low', normal: 'Normal', high: 'High'})[item.priority] || 'Normal')}</dd></div><div><dt>Permission to Enter</dt><dd>${item.permissionToEnter === true ? 'Granted' : item.permissionToEnter === false ? 'Not granted — arrange access with the resident' : 'Not recorded'}</dd></div>${item.assignedTo ? `<div><dt>Assigned to</dt><dd>${escape(item.assignedTo)}</dd></div>` : ''}${item.status === 'completed' ? `<div><dt>Completed</dt><dd>${escape(date(item.completedAt))}${item.completedBy ? ` · ${escape(item.completedBy)}` : ''}</dd></div>` : ''}</dl>${item.attachments?.length ? `<h3 class="service-attachments-title">Attachments</h3><ul class="service-saved-files">${item.attachments.map(file => `<li><button type="button" class="service-download" data-request="${escape(item.id)}" data-file="${escape(file.id)}"><i data-icon="paperclip"></i><span>${escape(file.name)}</span><small>Download</small></button></li>`).join('')}</ul>` : ''}</div>
+      <div class="service-request-details">${item.date?'<h3>Scheduled visit</h3><p>'+escape(item.date)+'</p>':''}${item.workNote?'<h3>Technician update</h3><p>'+escape(item.workNote)+'</p>':''}<h3>Detailed Description</h3><p>${escape(item.note || 'No additional details provided.')}</p><dl><div><dt>Resident</dt><dd>${escape(item.residentName || getCurrentResident()?.name)} · Suite ${escape(item.suite)}</dd></div><div><dt>Submitted by</dt><dd>${escape(item.reportedBy || 'Not recorded')}</dd></div><div><dt>Priority</dt><dd>${escape(({low: 'Low', normal: 'Normal', high: 'High'})[item.priority] || 'Normal')}</dd></div><div><dt>Permission to Enter</dt><dd>${item.permissionToEnter === true ? 'Granted' : item.permissionToEnter === false ? 'Not granted — arrange access with the resident' : 'Not recorded'}</dd></div>${item.technicianName ? `<div><dt>Assigned to</dt><dd>${escape(item.technicianName)}</dd></div>` : ''}${item.status === 'completed' ? `<div><dt>Completed</dt><dd>${escape(date(item.completedAt))}${item.completedBy ? ` · ${escape(item.completedBy)}` : ''}</dd></div>` : ''}</dl>${item.attachments?.length ? `<h3 class="service-attachments-title">Attachments</h3><ul class="service-saved-files">${item.attachments.map(file => `<li><button type="button" class="service-download" data-request="${escape(item.id)}" data-file="${escape(file.id)}"><i data-icon="paperclip"></i><span>${escape(file.name)}</span><small>Download</small></button></li>`).join('')}</ul>` : ''}</div>
     </details>`).join('');
     const empty = document.querySelector('#maintenance-empty');
     empty.hidden = rows.length > 0;
@@ -98,7 +98,9 @@
     const file = request?.attachments?.find(item => item.id === button.dataset.file);
     if (!file) return;
     try {
-      const blob = await serviceAttachmentStore('readonly', store => store.get(file.id));
+      const response = await fetch('/api/files/'+file.id);
+      if(!response.ok) throw new Error();
+      const blob = await response.blob();
       if (!(blob instanceof Blob)) throw new Error();
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a'); link.href = url; link.download = file.name;
@@ -120,22 +122,17 @@
       error.scrollIntoView({ block: 'nearest' });
       return;
     }
-    const attachments = pendingFiles.map(file => ({ id: crypto.randomUUID(), name: file.name, size: file.size, type: file.type }));
     const files = [...pendingFiles];
     sending = true; form.setAttribute('aria-busy', 'true');
     const controls = [...form.querySelectorAll('input, select, textarea, button')];
     controls.forEach(control => { control.disabled = true; });
     document.querySelector('#service-back').disabled = true;
     try {
-      if (files.length) await serviceAttachmentStore('readwrite', store => {
-        files.forEach((file, index) => store.put(file, attachments[index].id));
-      });
-      addMaintenance({ ...fields, title, note, permissionToEnter: fields.permissionToEnter === 'yes', attachments, suite: resident.suite, reportedBy: resident.name });
+      portal.items.unshift(await sendAction('request',{...fields,title,note,permissionToEnter:fields.permissionToEnter==='yes',files:await encodeFiles(files)}));
       form.reset(); pendingFiles = []; renderFiles(); search.value = ''; status.value = 'all'; render(); showForm(false);
       document.querySelector('.service-request summary')?.focus();
       toast('Service request submitted.');
     } catch {
-      if (attachments.length) await serviceAttachmentStore('readwrite', store => attachments.forEach(file => store.delete(file.id))).catch(() => {});
       error.textContent = 'Your request could not be saved. Please try again.';
       error.hidden = false;
     } finally {

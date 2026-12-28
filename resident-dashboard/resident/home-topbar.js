@@ -55,7 +55,7 @@
   else document.body.setAttribute('data-page-title-in-topbar', '');
 
   const account = typeof getCurrentResident === 'function' ? getCurrentResident() : null;
-  const name = account?.name || 'Maria Santos';
+  const name = account?.name || '';
   const role = account?.title || 'Resident';
   const initials = (account?.initials || name.split(/\s+/).map(part => part[0]).slice(0, 2).join('')).toUpperCase();
   bar.querySelector('.topbar-profile-copy strong').textContent = name;
@@ -85,20 +85,7 @@
 
   if (typeof renderIcons === 'function') renderIcons(bar);
 
-  const pages = [
-    ['Home', './'],
-    ['My Account', 'my-account.html'],
-    ['Payments', 'payments.html'],
-    ['Documents', 'documents.html'],
-    ['Contact directory', 'contact-directory.html'],
-    ['Packages', 'packages.html'],
-    ['Activity Log', 'daily-log.html'],
-    ['Amenity Bookings', 'amenities.html'],
-    ['Long-Term Absence', 'long-term-absence.html'],
-    ['Service Requests', 'service-requests.html'],
-    ['Community Updates', 'announcements.html'],
-    ['Events', 'events.html']
-  ];
+  const pages = portal.pages.map(p => [p.title, p.href]);
   const input = bar.querySelector('#home-topbar-query');
   const results = bar.querySelector('.topbar-search-results');
 

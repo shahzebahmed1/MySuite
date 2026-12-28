@@ -1,0 +1,75 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "sqlite"
+  url = "file:./mysuite.db"
+}
+model Property {
+  id String @id
+  name String
+  units Unit[]
+  members Member[]
+  entries Entry[]
+}
+model Unit {
+  id String @id @default(uuid())
+  propertyId String
+  property Property @relation(fields:[propertyId], references:[id])
+  suite String
+  occupancy String
+  members Member[]
+  @@unique([propertyId,suite])
+}
+model User {
+  id String @id @default(uuid())
+  name String
+  memberships Member[]
+}
+model Member {
+  id String @id @default(uuid())
+  userId String
+  user User @relation(fields:[userId], references:[id])
+  propertyId String
+  property Property @relation(fields:[propertyId], references:[id])
+  unitId String?
+  unit Unit? @relation(fields:[unitId], references:[id])
+  role String
+  active Boolean @default(true)
+  delegated Boolean @default(false)
+  demo Boolean @default(false)
+  @@unique([propertyId,userId])
+}
+// Each workflow keeps its structured payload separate from indexed access boundaries.
+model Entry {
+  id String @id @default(uuid())
+  propertyId String
+  property Property @relation(fields:[propertyId],references:[id])
+  kind String
+  owner String?
+  suite String?
+  status String @default("open")
+  data Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  changes Change[]
+  files Attachment[]
+  @@index([propertyId,kind,createdAt])
+  @@index([propertyId,owner])
+}
+model Attachment {
+  id String @id @default(uuid())
+  entryId String
+  entry Entry @relation(fields:[entryId],references:[id])
+  name String
+  bytes Bytes
+}
+model Change {
+  id Int @id @default(autoincrement())
+  entryId String
+  entry Entry @relation(fields:[entryId],references:[id])
+  actor String
+  action String
+  at DateTime @default(now())
+  @@index([entryId,at])
+}

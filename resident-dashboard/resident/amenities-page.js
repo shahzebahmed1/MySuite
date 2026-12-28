@@ -1,6 +1,6 @@
 /* Simplified resident amenities booking UI. Requires amenities-data.js. */
 (function initAmenitiesPage() {
-  let tab = 'book';
+  let tab = location.hash==='#mine'?'mine':'book';
   const viewButton = document.querySelector('#amenity-view-bookings');
   const calendarButton = document.querySelector('#amenity-view-calendar');
   const backButton = document.createElement('button');
@@ -15,6 +15,9 @@
     { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]
   ));
 
+  const choices=form.querySelector('.amenity-choices');
+  const photos={'common-area':'common-area',pool:'pool','gym-test':'gym','games-room-test':'games-room'};
+  choices.innerHTML='<legend class="sr-only">Amenity</legend>'+Object.entries(BOOKABLE_AMENITIES).filter(([,a])=>a.bookingType!=='daily').map(([id,a])=>`<label class="amenity-choice"><input type="radio" name="amenity" value="${escape(id)}" required><img class="amenity-photo" src="../assets/amenity-${photos[id]||'common-area'}.jpg" alt=""><span class="amenity-photo-copy"><strong>${escape(a.name)}</strong><span>${formatAmenityPrice(a.feeCents)} per booking</span></span></label>`).join('');
   function formatTime(value) {
     const [hour, minute] = String(value || '').split(':').map(Number);
     if (!Number.isFinite(hour)) return value || '';
@@ -40,9 +43,7 @@
   function bookings() {
     try {
       const owned = myAmenityBookings();
-      const demos = [...demoAmenityActiveBookings(), ...demoAmenityPastBookings()]
-        .filter(row => !owned.some(item => item.id === row.id));
-      return [...owned, ...demos].sort((a, b) => {
+      return owned.sort((a, b) => {
         const activeOrder = Number(amenityBookingIsUpcoming(b)) - Number(amenityBookingIsUpcoming(a));
         const dateOrder = `${a.date}T${a.startTime}`.localeCompare(`${b.date}T${b.startTime}`);
         return activeOrder || (amenityBookingIsUpcoming(a) ? dateOrder : -dateOrder);
@@ -94,12 +95,12 @@
     }).join('');
   }
 
-  form?.addEventListener('submit', event => {
+  form?.addEventListener('submit', async event => {
     event.preventDefault();
     showError(formError, '');
     const data = Object.fromEntries(new FormData(form));
     try {
-      createAmenityBooking(data);
+      await createAmenityBooking(data);
       form.reset();
       const date = form.elements.namedItem('date');
       if (date) date.value = amenityNowParts().date;
@@ -112,11 +113,11 @@
     }
   });
 
-  document.addEventListener('click', event => {
+  document.addEventListener('click', async event => {
     const cancel = event.target.closest('[data-cancel-amenity]');
     if (!cancel) return;
     try {
-      cancelAmenityBooking(cancel.dataset.cancelAmenity);
+      await cancelAmenityBooking(cancel.dataset.cancelAmenity);
       toast('Booking cancelled.');
       render();
     } catch (error) {

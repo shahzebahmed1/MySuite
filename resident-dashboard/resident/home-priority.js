@@ -63,12 +63,7 @@ function homeBriefAge(iso, now = new Date()) {
 
 /* ── Announcements ────────────────────────────────────────── */
 function homeAnnouncements() {
-  const existing = getAnnouncements();
-  const seeds = typeof ANNOUNCEMENT_SEED !== 'undefined' ? ANNOUNCEMENT_SEED : [];
-  return sortAnnouncementsNewestFirst([
-    ...existing.map(item => ({ ...seeds.find(seed => seed.id === item.id), ...item })),
-    ...seeds.filter(seed => !existing.some(item => item.id === seed.id))
-  ]);
+  return sortAnnouncementsNewestFirst(getAnnouncements());
 }
 
 function renderHomeNotices() {
@@ -176,8 +171,7 @@ function renderHomeSuiteRecord() {
 const HOME_ACK_KEY = 'mysuite-resident-notice-acks-v1';
 
 function homeNoticeAcks() {
-  const stored = readSaved(HOME_ACK_KEY, {});
-  return stored && typeof stored === 'object' && !Array.isArray(stored) ? stored : {};
+  return Object.fromEntries(recordsOf('ack').map(r=>[r.notice,true]));
 }
 
 function homePendingNotices() {
@@ -207,10 +201,8 @@ function renderHomeAcknowledgements() {
   }).join('');
 }
 
-function acknowledgeNotice(id) {
-  const all = homeNoticeAcks();
-  all[id] = new Date().toISOString();
-  save(HOME_ACK_KEY, all);
+async function acknowledgeNotice(id) {
+  try{portal.items.push(await sendAction('ack',{notice:id}));} catch(err){toast(err.message);return;}
   const notice = (MOCK_DATA.notices || []).find(item => item.id === id);
   renderHomeAcknowledgements();
   toast(notice ? `Acknowledged · ${notice.title}` : 'Notice acknowledged.');
