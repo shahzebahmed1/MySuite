@@ -2,7 +2,7 @@ import express from 'express';
 import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { identity, membership, navigation, snapshot, visible } from './access.mjs';
+import { identity, membership, navigation, portalMember, snapshot, visible } from './access.mjs';
 import { act, check } from './actions.mjs';
 import { report } from './reports.mjs';
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -65,7 +65,13 @@ export function createApp(db) {
         sessions.delete(token);
         continue;
       }
-      if (token === sender.token || session.propertyId !== sender.me.propertyId) continue;
+      if (session.propertyId !== sender.me.propertyId) continue;
+      if (action === 'board-manager') {
+        if (session.role === 'board') session.boardManager = session.member === result.nextId;
+        revisions.set(token, randomUUID());
+        continue;
+      }
+      if (token === sender.token) continue;
       if (action === 'membership' && result.id === session.member) {
         session.role = result.role;
         revisions.set(token, randomUUID());
@@ -74,10 +80,10 @@ export function createApp(db) {
       const common = ['announcement', 'amenity'].includes(result.kind);
       const operations = ['log', 'handover'].includes(result.kind) && session.role !== 'resident';
       const queue =
-        result.kind === 'request' && ['manager', 'concierge', 'technician'].includes(session.role);
+        result.kind === 'request' && (session.boardManager || ['manager', 'concierge', 'technician'].includes(session.role));
       const desk =
         ['package', 'absence', 'visitor'].includes(result.kind) &&
-        ['manager', 'concierge'].includes(session.role);
+        (session.boardManager || ['manager', 'concierge'].includes(session.role));
       const privateUpdate =
         ['package', 'request', 'charge'].includes(result.kind) &&
         session.suite &&
@@ -102,7 +108,7 @@ export function createApp(db) {
     res.send(
       signIn(
         await db.member.findMany({
-          where: { active: true, demo: true },
+          where: { ...portalMember, demo: true },
           include: membership,
           orderBy: { propertyId: 'asc' },
         }),
@@ -110,11 +116,11 @@ export function createApp(db) {
     ),
   );
   app.post('/login', async (req, res) => {
-    const member = await db.member.findUnique({
-      where: { id: String(req.body.member) },
+    const member = await db.member.findFirst({
+      where: { ...portalMember, id: String(req.body.member), demo: true },
       include: membership,
     });
-    check(member?.active && member.demo);
+    check(member);
     await db.entry.create({
       data: { propertyId: member.propertyId, kind: 'login', owner: member.id, data: { role: member.role } },
     });
@@ -124,6 +130,7 @@ export function createApp(db) {
     sessions.set(token, {
       member: member.id,
       role: member.role,
+      boardManager: identity(member).boardManager,
       propertyId: member.propertyId,
       suite: member.unit?.suite,
       until: Date.now() + 12 * 3600000,
@@ -146,7 +153,7 @@ export function createApp(db) {
     const session = sessions.get(req.token);
     const member =
       session?.until > Date.now()
-        ? await db.member.findUnique({ where: { id: session.member }, include: membership })
+        ? await db.member.findFirst({ where: { ...portalMember, id: session.member }, include: membership })
         : null;
     if (!member?.active) {
       if (req.path.startsWith('/api/')) return res.status(401).json({ error: 'Please sign in again.' });
@@ -163,24 +170,32 @@ export function createApp(db) {
   );
   app.get('/api/state', async (req, res) => res.json(await snapshot(db, req.member)));
   app.post('/api/property', async (req, res) => {
-    const member = await db.member.findUnique({ where: { id: String(req.body.id) } });
-    check(member?.active && member.userId === req.member.userId);
+    const member = await db.member.findFirst({
+      where: { ...portalMember, id: String(req.body.id), userId: req.member.userId },
+      include: membership,
+    });
+    check(member);
     Object.assign(sessions.get(req.token), {
       member: member.id,
       role: member.role,
+      boardManager: identity(member).boardManager,
       propertyId: member.propertyId,
+      suite: member.unit?.suite,
     });
     res.json({ ok: true });
   });
   app.get('/api/revision', (req, res) =>
-    res.json({ member: req.me.id, version: revisions.get(req.token) || '' }),
+    res.json({ member: req.me.id, boardManager: req.me.boardManager, version: revisions.get(req.token) || '' }),
   );
   app.post('/api/action', async (req, res) => {
     check(req.is('application/json'));
     const result = await db.$transaction(
       async (tx) => {
-        const member = await tx.member.findUnique({ where: { id: req.me.id }, include: membership });
-        check(member?.active);
+        const member = await tx.member.findFirst({
+          where: { ...portalMember, id: req.me.id },
+          include: membership,
+        });
+        check(member);
         return act(tx, identity(member), req.body);
       },
       { timeout: 15000 },
@@ -199,9 +214,10 @@ export function createApp(db) {
   });
   app.get(/^\/resident\/(?:([a-z-]+)\.html)?$/, async (req, res) => {
     const key = !req.params[0] || req.params[0] === 'index' ? 'home' : req.params[0];
-    check(navigation(req.me).some((p) => p.key === key));
+    const page = navigation(req.me).find((p) => p.key === key);
+    check(page);
     const version = revisions.get(req.token) || '';
-    const data = await snapshot(db, req.member);
+    const data = await snapshot(db, req.member, page.legacy);
     data.version = version;
     res.send(
       await render(

@@ -213,9 +213,9 @@ export async function report(db, req, res) {
       'Repeat locations',
       groupBy(jobs, (r) => r.data.location || 'Common area')
         .filter(([, n]) => n > 1)
-        .map(([l, n], i) => [me.role === 'manager' ? l : 'Location ' + (i + 1), n]),
+        .map(([l, n], i) => [me.manager ? l : 'Location ' + (i + 1), n]),
     ]);
-    if (me.role === 'manager')
+    if (me.manager)
       data.details.push([
         'Requests by technician',
         groupBy(jobs, (r) => r.data.technicianName || r.data.technician || 'New'),

@@ -8,6 +8,9 @@ datasource db {
 model Property {
   id String @id
   name String
+  // One appointment per community. The member keeps the board role and their suite.
+  boardManagerId String?
+  boardManager Member? @relation("BoardManager", fields: [boardManagerId], references: [id], onDelete: Restrict)
   units Unit[]
   members Member[]
   entries Entry[]
@@ -37,6 +40,7 @@ model Member {
   role String
   active Boolean @default(true)
   delegated Boolean @default(false)
+  managerFor Property[] @relation("BoardManager")
   demo Boolean @default(false)
   @@unique([propertyId,userId])
 }

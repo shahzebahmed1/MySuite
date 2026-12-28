@@ -109,6 +109,13 @@ document.addEventListener('DOMContentLoaded', () => {
         'beforebegin',
         `<section class="suite-ui ms-board"><h2>Board business</h2><div class="ms-actions"><a href="governance.html">${recordsOf('approval').filter((a) => a.status === 'open').length} pending approvals</a><a href="daily-log.html">Activity Log</a><a href="analytics.html">Analytics →</a></div></section>`,
       );
+    if (me.boardManager)
+      document
+        .querySelector('.ms-board .ms-actions')
+        ?.insertAdjacentHTML(
+          'afterbegin',
+          '<a href="operations.html">Property Operations</a><a href="management.html">Property &amp; People</a>',
+        );
   }
   if (me.role !== 'board')
     document.querySelectorAll('[data-toggle-board-badge]').forEach((el) => {
@@ -136,8 +143,8 @@ window.addEventListener('pageshow', (event) => {
         return;
       }
       if (!res.ok) return;
-      const { member, version } = await res.json();
-      if (member !== portal.me.id) {
+      const { member, version, boardManager } = await res.json();
+      if (member !== portal.me.id || (portal.me.boardManager && !boardManager)) {
         location.replace('./');
         return;
       }
@@ -153,6 +160,7 @@ window.addEventListener('pageshow', (event) => {
           'long-term-absence',
           'announcements',
           'visitors',
+          'operations',
         ].includes(portal.page)
       ) {
         location.reload();

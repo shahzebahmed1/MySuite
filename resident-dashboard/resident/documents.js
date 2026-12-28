@@ -66,7 +66,7 @@
   }
 
   function matches(doc, query) {
-    return [doc.title, doc.filename, doc.categoryLabel, doc.sharedBy, doc.summary]
+    return [doc.title, doc.filename, doc.categoryLabel, doc.audienceLabel, doc.sharedBy, doc.summary]
       .join(' ').toLowerCase().includes(query);
   }
 
@@ -101,12 +101,13 @@
 
   function fileCard(doc) {
     const selected = doc.id === state.selectedId;
-    return `<div class="drive-file${selected ? ' selected' : ''}" role="button" tabindex="0" data-doc="${esc(doc.id)}" aria-pressed="${selected}" aria-label="${esc(doc.title)}, PDF, modified ${esc(doc.updatedLabel)}">
+    return `<div class="drive-file${selected ? ' selected' : ''}" role="button" tabindex="0" data-doc="${esc(doc.id)}" aria-pressed="${selected}" aria-label="${esc(doc.title)}, ${esc(doc.audienceLabel)}, PDF, modified ${esc(doc.updatedLabel)}">
       <span class="drive-file-footer">
         <span class="drive-file-type">${ICONS.pdf}</span>
         <span class="drive-file-name">${esc(doc.title)}</span>
         <button type="button" class="drive-more" data-menu="${esc(doc.id)}" aria-label="More actions for ${esc(doc.title)}" aria-haspopup="menu">${ICONS.more}</button>
       </span>
+      <span class="drive-file-sub">${esc(doc.audienceLabel)}</span>
     </div>`;
   }
 
@@ -125,7 +126,7 @@
     const selected = doc.id === state.selectedId;
     return `<tr class="drive-row${selected ? ' selected' : ''}" tabindex="0" data-doc="${esc(doc.id)}" aria-selected="${selected}">
       <td class="drive-cell-name"><span class="drive-file-type">${ICONS.pdf}</span><span class="drive-row-title">${esc(doc.title)}${doc.badge ? `<em class="drive-badge">${esc(doc.badge)}</em>` : ''}</span></td>
-      <td class="drive-cell-owner">${esc(doc.sharedBy)}</td>
+      <td class="drive-cell-owner">${esc(doc.sharedBy)}<br><small>${esc(doc.audienceLabel)}</small></td>
       <td class="drive-cell-date">${esc(doc.updatedLabel)}</td>
       <td class="drive-cell-size">${esc(doc.size)}</td>
       <td class="drive-cell-actions"><button type="button" class="drive-more" data-menu="${esc(doc.id)}" aria-label="More actions for ${esc(doc.title)}" aria-haspopup="menu">${ICONS.more}</button></td>
@@ -219,6 +220,7 @@
   }
 
   function openPdf(doc) {
+    if (doc.attachments?.length) return downloadPdf(doc);
     const win = window.open('about:blank', '_blank');
     if (!win) { toast('Allow popups to open the PDF, or use Download.'); return; }
     win.opener = null;

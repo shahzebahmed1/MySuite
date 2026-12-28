@@ -18,7 +18,9 @@ export async function seed(db) {
       for (const [propertyId, name] of [
         ['bow', 'The Point on the Bow'],
         ['park', 'Parkview Gardens'],
+        ['cedar', 'Cedar Court'],
       ]) {
+        const selfManaged = propertyId === 'cedar';
         await tx.property.create({ data: { id: propertyId, name } });
         const entries = [];
         function add(kind, data, extra = {}) {
@@ -28,11 +30,22 @@ export async function seed(db) {
         for (const [i, r] of residents.entries()) {
           const suite = r.suite;
           const unit = await tx.unit.create({
-            data: { propertyId, suite, occupancy: i % 3 ? 'Owner' : 'Tenant' },
+            data: { propertyId, suite, occupancy: 'Owner' },
           });
           const id = propertyId + '-' + suite;
-          const userName =
-            propertyId === 'bow'
+          const userName = selfManaged
+            ? [
+                'Lena Park',
+                'Eli Wells',
+                'Rosa Chen',
+                'Anita Roy',
+                'Maya Davis',
+                'Jen Shah',
+                'Nora Bell',
+                'Ian Reed',
+                'Sam Patel',
+              ][i]
+            : propertyId === 'bow'
               ? r.name
               : [
                   'Leah Grant',
@@ -46,7 +59,7 @@ export async function seed(db) {
                   'Cam Jones',
                 ][i];
           await tx.user.create({ data: { id, name: userName } });
-          const board = i === 8;
+          const board = i === 8 || (selfManaged && suite === '803');
           await tx.member.create({
             data: {
               userId: id,
@@ -88,22 +101,33 @@ export async function seed(db) {
           add('notification', { title: 'Welcome to ' + name }, owner);
         }
         await tx.unit.create({ data: { propertyId, suite: '1401', occupancy: 'Vacant' } });
+        if (selfManaged) {
+          await tx.property.update({ where: { id: propertyId }, data: { boardManagerId: 'cedar-1204' } });
+          add('board-manager-change', {
+            previousId: '',
+            previousName: '',
+            nextId: 'cedar-1204',
+            nextName: 'Sam Patel',
+            by: 'Demo setup',
+          });
+        }
+        const technicianName = selfManaged
+          ? 'Omar Li'
+          : propertyId === 'bow'
+            ? 'Marcus Torres'
+            : 'Ravi Singh';
         for (const [role, userName] of [
           ['manager', 'Sarah Wong'],
-          ['concierge', 'Jordan Kim'],
-          ['technician', 'Marcus Torres'],
+          ['concierge', selfManaged ? 'Avery Cole' : propertyId === 'bow' ? 'Jordan Kim' : 'Taylor Fox'],
+          ['technician', technicianName],
         ]) {
+          if (selfManaged && role === 'manager') continue;
           const userId = role === 'manager' ? role : propertyId + '-' + role;
           await tx.user.upsert({
             where: { id: userId },
             create: {
               id: userId,
-              name:
-                propertyId === 'park' && role !== 'manager'
-                  ? role === 'concierge'
-                    ? 'Taylor Fox'
-                    : 'Ravi Singh'
-                  : userName,
+              name: userName,
             },
             update: {},
           });
@@ -118,11 +142,11 @@ export async function seed(db) {
             ...data,
             name:
               data.id === 'cb-2'
-                ? 'Sarah Wong'
+                ? selfManaged
+                  ? 'Sam Patel'
+                  : 'Sarah Wong'
                 : data.id === 'cb-3'
-                  ? propertyId === 'bow'
-                    ? 'Marcus Torres'
-                    : 'Ravi Singh'
+                  ? technicianName
                   : data.name,
             email: data.email.replace('thepoint', propertyId),
           });
@@ -186,7 +210,7 @@ export async function seed(db) {
               startedAt: done ? ago(days, i % 9) : null,
               completedAt: done ? ago(days, 10 + (i % 36)) : null,
               technician: done ? propertyId + '-technician' : null,
-              technicianName: done ? (propertyId === 'bow' ? 'Marcus Torres' : 'Ravi Singh') : null,
+              technicianName: done ? technicianName : null,
             },
             { ...common, status: done ? 'completed' : 'pending' },
           );

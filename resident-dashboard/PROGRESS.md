@@ -2,9 +2,9 @@
 
 **Checkpoint date** 28 December 2026 · **Repository** [shahzebahmed1/MySuite](https://github.com/shahzebahmed1/MySuite) · **Branch** `resident` · **Starting commit** `fe16e5f`
 
-This file is the running source of truth for continuing the work. The checkpoint commit contains this document and the first integrated local build. Its parent is the resident dashboard baseline. The next developer should read this file before changing anything. The last request was to stop feature work, save the current state, document it thoroughly and push one checkpoint. No deployment was requested.
+**Current checkpoint.** Phases A and B are implemented. Phase C1 is an audit in progress. [Section 11](#11-phase-c1-audit-and-handoff) documents the agreed product behavior, coverage and 18 findings. [Section 12](#12-resume-here) lists the remaining checks and proposed next steps. **No Phase C fixes are approved or included.**
 
-**Current state.** A user can sign into one local app as any of five demo account types. Service requests, packages, bookings, operational logs and board actions use the same database. All seven planned phases have implementation work. An integrated demo exists, with significant items still open before a real community could use it. Eight automated integration tests pass. See sections 5–8 for outstanding work and the recommended next session.
+The local demo uses one application and database. Five membership roles produce six account experiences because one board member can also manage a property. All 15 automated integration tests pass. Open issues include a duplicate logout link, lost profile changes, report scope, payment display, booked fees, technician turnover and stale board submissions. Read [Phase A](#9-phase-a-permissions-and-verification) and [Phase B](#10-phase-b-self-managed-communities) before changing access. Renter access remains deferred. See [Concerns to Be Addressed Before Launching](Concerns%20to%20Be%20Addressed%20Before%20Launching.md).
 
 ## 1. Instructions for the next AI
 
@@ -21,11 +21,12 @@ MySuite is a centralized SaaS for condominiums, homeowners associations, residen
 ### Decisions that supersede earlier proposals
 
 - **One portal and one account per person.** Sign-in determines the dashboard, sidebar, available actions, accessible data and notifications. There are no separate resident, board, management or technician applications. The historical URL prefix `/resident/` remains for compatibility. A property selector for a multi-property manager changes the active community only.
-- **Resident + Board Member is the only standard combined experience.** A board member keeps the full resident experience, their personal account, suite and charges. Board features appear alongside those features. No second account and no switch to board mode. Manager, concierge and service technician are ordinarily standalone roles. The earlier resident + board + manager example was rejected.
-- **Self-managed communities.** Selected board members can receive administrative capabilities while retaining the board identity. Current delegation is a preliminary bundle. Which operations a self-managed board can perform without a manager still needs refinement. Board status alone must not unlock neighbors' private documents, personal accounts or balances.
+- **Resident + Board Member is the only standard combined experience.** A board member keeps the full resident experience, their personal account, suite and charges. Board features appear alongside those features. No second account and no switch to board mode. Manager, concierge and service technician are ordinarily standalone roles. In self-managed communities the owner approved one exception. An appointed board member can also manage that community from the same account.
+- **Owner access.** Only owners use the resident portal for now. The board experience remains integrated with the owner’s personal account. Staff roles remain separate. Tenant sign-in, tenant-only documents and simultaneous owner and renter access are deferred.
+- **Self-managed communities.** One active board member can serve as property manager. The appointment adds the manager’s operational and financial rights to that membership. Other board members retain their existing access. Limited admin delegation remains a separate, narrower grant. See section 10.
 - **One community's data stays separate from another's.** A suite number such as 101 is a display label, never sufficient proof of access. Financial statements, personal documents and service records must follow the authorized membership. Managers may serve multiple properties. Users must never gain rights in a second property simply because they have rights in the first.
-- **Minimal friction.** A resident submits a service request once. It must appear automatically in that property's technician queue. No required manager triage, assignment, approval, second work order or manager closure. The first technician taking action claims the job. A manager can monitor progress. Keep the resident informed.
-- **Concierge is essential.** Register deliveries, track collection and notify recipients. Record security rounds, incidents, contractors, maintenance observations and general occurrences. The supplied Activity Log screenshot shows a daily chronological table with Time, Entry and Recorded By, an entry form below it and a separate Handover Notes panel for the next shift. Keep that functional layout in the resident visual language. Ordinary residents must not see operational logs. Concierge, manager, board and technician can read them. The current build allows concierge and manager writes. The user explicitly requested concierge writing. Manager writing is an implementation default that can be narrowed.
+- **Minimal friction.** A resident submits a service request once. It must appear automatically in that property's technician queue. No required manager triage, assignment, approval, second work order or manager closure. The current community has one technician. Use one work list with no claim or assignment step and no unclaimed or unassigned categories. Concierge can see every service request at the active property, including details, files and completed work. A manager can monitor progress. Keep the resident informed.
+- **Concierge is essential.** Register deliveries, track collection and notify recipients. Record security rounds, incidents, contractors, maintenance observations and general occurrences. The supplied Activity Log screenshot shows a daily chronological table with Time, Entry and Recorded By, an entry form below it and a separate Handover Notes panel for the next shift. Keep that functional layout in the resident visual language. Ordinary residents must not see operational logs. Concierge, manager, board and technician can read them. Every authorized reader can open the associated attachments. Only managers and concierge may write entries or handover notes and resolve them. These roles also need past, current and upcoming absences with their recorded emergency contacts for operational tracking.
 - **Analytics belong to managers and board members.** Use actual historical records. Managers need operational detail and cross-property comparison. Board members need community oversight with private individual data excluded. The intended categories are finance, maintenance, amenity use, property/occupancy, concierge/security and engagement, plus an overview.
 - **Temporary database now.** Move business records out of hardcoded JavaScript and browser-local storage. Preserve cosmetic preferences locally. Seed fictional history so reports have useful data. The approved direction was Express, Prisma and SQLite now, with PostgreSQL and private object storage possible later. No framework rewrite was requested.
 
@@ -35,7 +36,7 @@ The proposal included expense thresholds, full voting workflows, retention rules
 
 ## 3. How to run the checkpoint
 
-Use Windows PowerShell from the cloned repository. Tested runtime was Node 24.15.0 and npm 11.12.1. See [README.md](README.md) for a shorter startup guide.
+The example below uses Windows PowerShell with Node 24.15.0 and npm 11.12.1. On macOS or Linux use `cd resident-dashboard` and `PORT=5188 npm start -- --no-open` in place of the PowerShell directory and port commands. The A, B and C1 checks ran on macOS with Node 26.14.0. See [README.md](README.md) for a shorter startup guide.
 
 ```powershell
 Set-Location resident-dashboard
@@ -46,9 +47,9 @@ $env:PORT = '5188'
 npm start -- --no-open
 ```
 
-Open [MySuite demo login](http://127.0.0.1:5188/login). Without an override the default is 5174, which was already busy during development. The startup script opens a browser unless given `--no-open`. Stop the server with Ctrl+C. Local sessions expire after 12 hours or a server restart. Database contents survive restart. Sign out via the sidebar or account menu. Use separate Chrome profiles or isolated Playwright contexts to test simultaneous accounts. Cookies follow the hostname across ports.
+Open [MySuite demo login](http://127.0.0.1:5188/login). Without an override the default is 5174, which was already busy during development. The startup script opens a browser unless given `--no-open`. Stop the server with Ctrl+C. Local sessions expire after 12 hours or a server restart. Database contents survive restart. Use the account menu to sign out. Avoid the duplicate link on My Account described in H1. Use separate Chrome profiles or isolated Playwright contexts to test simultaneous accounts. Cookies follow the hostname across ports.
 
-- First-time install and setup need access to npm and Prisma engine downloads. The initial Prisma engine failed until an empty SQLite file existed on this Windows machine. `backend/setup.mjs` handles that before invoking Prisma. If Windows reports a locked Prisma engine, stop this project's running Node processes before regenerating the client.
+- First-time install and setup need access to npm and Prisma engine downloads. The initial Prisma engine failed until an empty SQLite file existed during the original Windows setup. `backend/setup.mjs` handles that before invoking Prisma. If Windows reports a locked Prisma engine, stop this project's running Node processes before regenerating the client.
 - `npm run setup` applies the schema with Prisma db push and generates the client. No production migration history is included. Starting the server automatically seeds only when no property exists. Modifying seed code does not change an existing populated database.
 - `npm run reset-demo` is an explicit local reset. Stop the server first. The command archives the existing database as `prisma/mysuite.db.<timestamp>.backup`, creates a fresh schema and seeds it. Keep the backup if setup fails. Never reset a working database without the owner's authorization. The reset path was verified while the local database contained only generated data.
 - `prisma/mysuite.db`, backups, auto-generated test databases, dependencies and environment files are ignored. A clean clone should regenerate everything from the checked-in schema, package lock and seed files. No local SQLite data is part of this commit.
@@ -66,8 +67,12 @@ Open [MySuite demo login](http://127.0.0.1:5188/login). Without an override the 
 | Parkview Gardens | Cam Jones | `park-1204` | Board access limited to Parkview |
 | Parkview Gardens | Sarah Wong | `park-manager` | Second membership on the same manager user |
 | Parkview Gardens | Taylor Fox and Ravi Singh | `park-concierge`, `park-technician` | Isolation of front desk and service records |
+| Cedar Court | Sam Patel | `cedar-1204` | Appointed manager, owner and board member on one account |
+| Cedar Court | Nora Bell | `cedar-803` | Ordinary board member eligible to take over management |
+| Cedar Court | Lena Park | `cedar-101` | Ordinary owner with personal records only |
+| Cedar Court | Avery Cole and Omar Li | `cedar-concierge`, `cedar-technician` | Front desk and maintenance for the self-managed property |
 
-Existing seed names were retained where possible. Each property has nine occupied units, one initially vacant unit and approximately 18 months of synthetic activity. Some dates are relative to seed time. Old document contents and sample notices also contain fixed demonstration dates. Names shown in previous planning examples were illustrative.
+Existing seed names were retained where possible. Each property has nine owner-occupied units on a fresh seed, one initially vacant unit and approximately 18 months of synthetic activity. Some dates are relative to seed time. Old document contents and sample notices also contain fixed demonstration dates. Names shown in previous planning examples were illustrative. Older seeds marked some suites, including 101, as Tenant. Their resident memberships are ineligible for sign-in until ownership is confirmed. No automatic conversion or database reset is performed.
 
 ## 4. Architecture and file map
 
@@ -76,6 +81,7 @@ Existing seed names were retained where possible. Each property has nine occupie
 | `package.json`, `package-lock.json`, `.gitignore` | Local install, setup, start, reset and test scripts. Prisma 6, Express 5, ExcelJS and a development formatter. |
 | `server.mjs` | Creates the Prisma client, seeds a new DB, binds to loopback and optionally opens the user's browser. |
 | `prisma/schema.prisma` | Property, Unit, User, Member, Entry, Change and Attachment models. |
+| `backend/appoint-board-manager.mjs` | Trusted local setup and recovery for a property without a professional manager. |
 | `backend/setup.mjs`, `backend/reset-demo.mjs` | Schema initialization and deliberate archive/reseed workflow. |
 | `backend/fixtures.mjs`, `backend/seed.mjs` | Server-only example content, accounts, units, fees, events, common documents, requests, logs, bookings, packages and historical finances. |
 | `backend/app.mjs` | Express routes, demo sessions, protected HTML rendering, same-origin checks, property selection, file download, analytics and refresh signaling. |
@@ -92,10 +98,10 @@ Existing seed names were retained where possible. Each property has nine occupie
 
 ### Request and record lifecycle
 
-1. A demo sign-in posts a membership ID. The server rechecks active/demo status, records a login event, issues a random HTTP-only SameSite cookie and stores the session in process memory. The development picker is intentionally passwordless.
-2. For a protected page, reload the active membership from Prisma. Derive identity flags in `identity()`. A board membership sets both resident and insights capabilities. Admin is true for managers and delegated board members. Desk is true for concierge and manager. The caller cannot set those flags in an action body.
+1. A demo sign-in posts a membership ID. The server rechecks active/demo status and owner eligibility for resident and board accounts, records a login event, issues a random HTTP-only SameSite cookie and stores the session in process memory. The development picker is intentionally passwordless.
+2. Reload the active membership with its property and unit. `identity()` derives board, owner, desk and management access. A matching `Property.boardManagerId` grants manager powers to that active board owner. Limited delegation grants selected administrative tools. Only managers and concierge have desk access.
 3. `navigation()` determines which HTML routes can be rendered. The server reads either the original resident HTML template or the shared workspace, replaces the navigation, adds the authorized page data to `window.portal` and loads the shared scripts. This is a multi-page application. Many pages still have resident-specific rendering alongside staff rendering, even though their records and API are shared.
-4. `snapshot()` filters by property and visibility, gives residents their own records and supplies anonymous occupied booking windows so the calendar can show conflicts. It strips individual vote choices from the public motion object, returning totals and the current member's own vote. The current implementation reads a large property snapshot per page. Prefer smaller, paginated, permission-scoped reads before scaling.
+4. `snapshot()` filters by property and visibility, gives residents their own records and supplies anonymous occupied booking windows so the calendar can show conflicts. It strips individual vote choices from the public motion object, returning totals and the current member's own vote. The current implementation reads a large property snapshot per page. Prefer smaller, paginated, permission-scoped reads before scaling. For the appointed board manager, personal HTML pages use the personal record scope. Property Operations uses the manager scope.
 5. Client code uses `sendAction()`. The server checks the session and X-Member header, rechecks active membership inside the transaction, validates the transition, persists the result and generates relevant notifications. Entry ownership usually refers to the membership ID, not the global User ID. Protect reads, writes, downloads and report exports independently.
 6. Business records use `Entry.kind` plus indexed property, owner, suite, status and timestamps, with feature-specific JSON in `data`. Attachments are bytes in a separate table. Change rows track actions on entries, separate from concierge-authored Activity Log entries. There is no general-purpose immutable compliance audit trail. Many relationships inside JSON have no database foreign key.
 7. `/api/revision` checks for updates to selected queues every 12 seconds and on visibility changes. Idle views reload or show a refresh prompt when editing. Only certain changes signal other sessions. This is development polling, with no durable distributed event system.
@@ -119,7 +125,7 @@ Checked items describe working code at the checkpoint. Unchecked items identify 
 
 ### Phase 1 — Shared foundation | Local baseline working
 
-- [x] Replaced the static-only server with one Express app. Created Prisma schema, persistent SQLite storage, two properties, demo memberships, reset and setup scripts. Selected staff and resident accounts can be used immediately.
+- [x] Replaced the static-only server with one Express app. Created Prisma schema, persistent SQLite storage, three seeded properties, demo memberships, reset and setup scripts. Selected staff and resident accounts can be used immediately.
 - [x] Derived role flags and page navigation per membership. Property access and individual record visibility are checked server-side. Ordinary residents cannot open Activity Log or Analytics by URL. Logging out invalidates the session.
 - [x] Shared top bar search uses authorized pages. Notification bell shows entries that can be marked read. Idle queue checks are implemented for selected actions. Changes to many Entry records have an actor and timestamp.
 - [ ] Establish real identity, invitations and recovery only when authorized for production work. Authentication currently consists of a demo picker. The existing two-factor UI saves preferences and does not enforce a second factor.
@@ -139,30 +145,33 @@ Checked items describe working code at the checkpoint. Unchecked items identify 
 
 ### Phase 3 — Concierge and technician | Main paths working
 
-- [x] Concierge and manager can register packages against an active resident, notify them and record pickup or delivery. The resident sees their own records. Visitor check-in and checkout, upcoming absences and a resident lookup are present.
-- [x] Activity Log supports a day picker, adjustable occurrence time, category, free text, recorded-by identity and attachments. Handover notes persist across days until resolved. Resolved notes remain available. Managers, concierge, board members and technicians can read the log. Only manager and concierge can add entries and resolve notes in this implementation.
-- [x] Requests go directly into the correct property queue. A technician can start, schedule, place on hold, mark awaiting parts or complete a job. The first technician updating the job claims it. Another technician receives a conflict. The resident receives updates. The same request drives open work, schedule and completion history. Managers do not need to assign or close routine work.
+- [x] Concierge and manager can register packages against an active resident, notify them and record pickup or delivery. The resident sees their own records. Visitor check-in and checkout, past, current and upcoming absences and a resident lookup are present.
+- [x] Activity Log supports a day picker, adjustable occurrence time, category, free text, recorded-by identity and attachments. Handover notes persist across days until resolved. Resolved notes remain available. Managers, concierge, board members and technicians can read the log. All four roles can download associated files. Only managers and concierge can add entries, write handovers and resolve notes.
+- [x] Requests go directly into the correct property queue. A technician can start, schedule, place on hold, mark awaiting parts or complete a job. The first progress update records the technician automatically. A different technician receives a conflict if they try to update that same job. See H6 for the turnover issue. The resident receives updates. The same request drives open work, schedule and completion history. Managers do not need to assign or close routine work.
 - [ ] Expand technician history beyond the latest resident-facing note. Change rows track actions but do not preserve all previous note content. Define internal versus resident-visible notes and photos. Add date/time appointment windows, reassignment for unavailable staff and escalation rules only after review. Retain the direct queue.
-- [ ] Confirm exactly what the concierge should see on other people's service requests. Currently concierge can see the property request list and its attachments. Confirm whether technicians need all queue history after completion. Review access to absence emergency details, guest records and security attachments. Keep role checks in the backend.
+- [x] The owner confirmed full concierge read access to open and completed service requests at the active property. The single technician can work directly from the queue. The server records who acts on a request automatically. No claim or assignment controls are needed.
+- [x] The staff view shows the reporter and priority when stored. Resident details identify the technician after the first update. One technician works directly from the queue without a claim screen.
+- [x] Concierge and managers can search current, upcoming and past absences by suite, name, contact, date and notes. Each notice retains its emergency contact details. The Home preview stays focused on current and upcoming absences.
 - [ ] Revisit package corrections, duplicate handling, pickup verification, search, storage history and shift handover audit. The original browser mock helpers included features beyond today's streamlined registration/release form. Decide which should return. A typed staff name is not identity verification.
 - [ ] Add search, filters and pagination to long staff lists. Review scheduled time zones. Day and time defaults are derived when a page opens and can become stale across midnight.
 
 ### Phase 4 — Management | First working tools, broader administration pending
 
 - [x] Manager Home displays outstanding work, packages, visitor counts, approvals, activity, notes, absences and updates. The property selector changes active membership. Managers can read community and financial operational records.
-- [x] Property & People supports changing the property name, adding units, creating demo memberships, marking occupied units, deactivating eligible accounts, adding/removing board status and toggling delegation. A newly created resident requires a vacant unit. The current user cannot deactivate themselves.
-- [x] Publish & Share supports announcements, events and community, board or private PDF delivery. Managers can mark registrants as attended. Vendors & Amenities supports creating vendors and amenities and changing fees. Financial Overview supports simulated charges, expenses, operating budgets and reserve balance entries.
+- [x] Property & People supports changing the property name, adding units, creating demo memberships, marking occupied units, deactivating eligible accounts, adding/removing board status and toggling delegation. New resident and board accounts require a vacant unit and record it as owner-occupied. The current user cannot deactivate themselves.
+- [x] Publish & Share supports announcements, events and six PDF audiences listed in section 9. Managers can mark registrants as attended. Vendors & Amenities supports creating vendors and amenities and changing fees. Financial Overview supports simulated charges, expenses, operating budgets and reserve balance entries.
 - [ ] There is no complete community onboarding wizard, management-company hierarchy or production invitation workflow. Existing properties are seeded. The manager's two memberships demonstrate the intended selector. Add a supported flow to associate an existing user with another property instead of creating duplicate identities.
-- [ ] Expand unit and people administration for owners versus tenants, households, co-owners, move dates, transfers, vacant periods, staff offboarding and safe changes to existing records. A single occupied/vacant marker does not model those situations. Tie directory contacts to the right current people.
-- [ ] Add approved management controls for changing or archiving announcements, events and vendors, service windows, amenity availability, maintenance closures, booking interventions, document audiences and version history. Current uploads are filed under Forms & Notices. Community-wide documents currently include staff as well as residents. There is no owner-only audience.
+- [ ] Expand unit and people administration for households, co-owners, move dates, transfers, vacant periods, staff offboarding and safe changes to existing records. A single occupied/vacant marker does not model those situations. Renter workflows are deferred. Tie directory contacts to the right current people.
+- [ ] Add approved management controls for changing or archiving announcements, events and vendors, service windows, amenity availability, maintenance closures, booking interventions, changes to document audiences and version history. Current uploads are filed under Forms & Notices.
 - [ ] Financial work is a demonstration. There is no real ledger, invoice numbering, reconciliations, arrears workflow, payment provider or automatic debit engine. Do not present the dashboard totals as accounting statements. Violation management, recurring preventive maintenance and full settings remain incomplete.
 
 ### Phase 5 — Board and self-management | First governance loop working
 
 - [x] Alex signs into the same Home as a resident and sees additional Board Business, Analytics, Financial Overview, Publish & Share and Activity Log access. Personal payments and records still belong to Alex's membership. A badge never grants access by itself.
-- [x] Create meetings, motions, approvals and projects. Save closing summaries or minutes. Board members can vote once per open motion and approve or decline an open item. Managers can help manage governance items but cannot cast a board vote. The client receives totals and its own vote. Board-only PDFs use the shared Documents module.
+- [x] Create meetings, motions, approvals and projects. Save closing summaries or minutes. Board members can vote once per open motion and approve or decline an open item. Standalone managers can help manage governance items but cannot cast a board vote. The client receives totals and its own vote. Board-only PDFs use the shared Documents module.
 - [x] An authorized manager can delegate or revoke a bundle of administration tools for a board membership. This does not turn the board membership into a manager account.
-- [ ] Delegation currently provides selected property, people, vendor, amenity, publishing and finance actions. It does not automatically give desk access, the manager's individual charge view, the full property request queue or the ability to create manager accounts. Work with the owner on the minimum powers needed for a community with no manager, including who can initially confer or recover them.
+- [x] Phase B implements one appointed board manager per property, transfers, local recovery, appointment history, property-wide operations and separate personal views. See section 10. Only the appointed board member receives full manager privileges from this workflow.
+- [ ] Production appointment verification, management company offboarding and financial oversight remain open. See the pre-launch file.
 - [ ] Current approvals can be decided by a single board member. Votes are stored by membership ID, so they are not anonymous at the database level. There is no quorum, proxy, eligibility snapshot, abstention, voting deadline, multi-signature decision, binding resolution process or automatic enforcement of board terms. Review rules before relying on those actions. Ending a board term is manual today.
 - [ ] Keep published community minutes distinct from confidential board records. Review whether managers should close motions and how agenda items, spending approvals and projects should be linked.
 
@@ -177,26 +186,33 @@ Checked items describe working code at the checkpoint. Unchecked items identify 
 
 ### Phase 7 — Verification | Automated baseline passed, release review pending
 
-- [x] Ran `npm test` successfully with eight passing tests after the final feature edits. See the coverage list below.
+- [x] The original eight tests passed at the integrated checkpoint. All eleven integration tests passed after the Phase A changes. All fifteen passed after Phase B. See sections 6 and 10.
 - [x] Manually exercised Chrome through headless Playwright on Windows. The original eleven resident pages loaded. Navigated across all five role menus on desktop and checked the mobile route set at 390 × 844. Initial Home and Service Requests overflow was corrected. Final mobile traversal reported no HTTP failures, page exceptions or document-width overflow. A route check does not test every form, dialog or hidden state.
 - [x] Tested the main interactions on a separate temporary QA database so sample test submissions would not appear on the regular demo. Reviewed desktop screenshots of Home, staff Home, Activity Log, manager and board navigation, Analytics and a phone-width technician queue. Verified that Chrome produced PDF bytes in print mode. Confirmed that the reset command archived and regenerated the empty-of-user-edits seed database.
-- [ ] Add reproducible browser tests to the repository. The Chrome checks were run from the working session. Only the Node integration suite is committed. The complete browser submission script was run before the final refresh and formatting pass. A final mobile traversal and automated test rerun followed that pass.
+- [ ] Add reproducible browser tests to the repository. The Windows checkpoint walkthrough and Phase A Chrome tests ran in temporary workspaces. The Node integration suite lives in the repository.
 - [ ] Verify Firefox, Safari, tablets, touch behavior, keyboard control, focus order, dark-mode contrast, screen reader labels and slow connections. Test with realistically large lists, attachment sizes, multiple active staff, empty properties and multiple browser sessions. No formal accessibility, load, backup recovery or production security assessment has been completed.
 
 ## 6. How to reproduce and extend the checks
 
 ### Automated suite
 
-Run `npm test` from `resident-dashboard/` after setup. It uses Node's test runner and a separate SQLite file. The checkpoint passed all eight scenarios.
+Run `npm test` from `resident-dashboard/` after setup. It uses Node's test runner and a separate SQLite file. Phase B passed all fifteen scenarios.
 
 1. Unauthenticated requests, direct page restrictions, membership boundaries, board and resident coexistence, property switch permission and manager-only actions.
-2. Resident request with an attachment, server-selected suite, immediate queue visibility, cross-property denial, blocked board file access, exclusive technician claim, completion note and change count.
-3. Log visibility for the four permitted roles, resident exclusion, blocked technician writes, handover resolution, package ownership, release and rejection of cross-property recipients.
+2. Resident request with an attachment, server-selected suite, immediate queue visibility, cross-property denial, blocked board file access, full concierge read access before and after completion, technician-only updates and a second-technician conflict check, completion note and change count.
+3. Log and file visibility for all four readers, resident exclusion, cross-property denial, concierge and manager writes, blocked board and technician writes, handover resolution and delivery permissions.
 4. Two overlapping bookings competing for a time, only one success, wrong-owner cancellation blocked, unpaid fee voided and simulated personal charge payment with repeat payment blocked.
 5. Private PDF isolation, manager voting denial, board vote accepted only once, delegation and revocation.
-6. Board versus manager reporting scope, denied concierge analytics, invalid date rejection and XLSX response signature. The ZIP signature check does not verify every workbook cell.
+6. Board versus manager reporting scope, denied concierge analytics and Excel exports, invalid date rejection and workbook inspection for community rows and a sample resident name.
 7. Event publishing, resident registration, manager-only attendance marking, aggregate attendance and reserve totals across managed properties.
 8. Queue revision signal to an existing technician session, isolation from other properties and unrelated residents, then session rejection after logout.
+9. Current and historical emergency details for the submitting resident, concierge and manager, with negative checks for other accounts and properties.
+10. Six document audiences, authorized publishing, state, notifications, actual file bytes and access after live board revocation.
+11. Owner-only creation and sign-in, property switching and session revocation with simulated older tenant data. No automatic change to legacy occupancy.
+12. A self-managed owner and board member can run the property, vote, manage staff and pay personal charges. Personal pages exclude other owners’ records and retain anonymous booking windows.
+13. Appointment eligibility and replacement, including stale submissions, unsupported targets, cross-property denial and protection of the current manager.
+14. Live handoff with old and new sessions, direct file links, notifications, operations, manager reports, appointment history and retained board access.
+15. Local setup and recovery, continued separation when the same user belongs to two communities, and protection of professionally managed properties.
 
 ### Browser acceptance walkthrough
 
@@ -204,7 +220,7 @@ Use isolated browser profiles when watching the same task as two people. If usin
 
 | Scenario | Actions and expected outcome |
 |---|---|
-| Direct maintenance | As Maria at The Point, submit a uniquely named issue in Service Requests with the entry permission unchecked. As Marcus, confirm it appears without management intervention. Start it, schedule or complete it and add a resident-visible note. As Maria, reopen the request and confirm status and note. A second technician must not take the claimed job. |
+| Direct maintenance | As Maria at The Point, submit a uniquely named issue in Service Requests with the entry permission unchecked. As Marcus, confirm it appears without management intervention. Start it, schedule or complete it and add a resident-visible note. As Maria, reopen the request and confirm status and note. Check that a second technician cannot overwrite work already started by an active technician. |
 | Delivery | As Jordan, register a carrier package for Maria. As Maria, check the bell, pending count and package list. As Alex, verify Maria's package is absent. As Jordan, record collection or delivery, then check Maria's history. |
 | Shift handover | As Jordan, record a round at an adjusted time and leave a follow-up note. Verify it under the selected day, check persistence on another day, resolve it and inspect resolved notes. Marcus and Alex can read logs. Maria must get a denial at /resident/daily-log.html. |
 | Bookings | Maria reserves a future pool slot. Alex should see a busy slot with no private notes. Try the same slot as Alex, then cancel the unpaid booking as Maria. Check availability and the removed unpaid charge. |
@@ -216,9 +232,11 @@ Use isolated browser profiles when watching the same task as two people. If usin
 
 ## 7. Recommended order for the next approved work
 
-1. **Validate the access matrix with the owner.** Confirm manager log-writing, concierge service-record visibility, resident details exposed to technicians, eligibility for community documents, manager access to confidential board material, owner versus tenant rights and the delegated board bundle. For each accepted rule, change `backend/access.mjs` and `backend/actions.mjs` together. Test page, API, attachment and export paths with two properties. Hiding a link is insufficient.
-2. **Finish the self-managed path.** Start from a fresh property with no ongoing manager. Demonstrate how a legitimate board administrator can be established, create or deactivate staff, run the front desk where appropriate, oversee maintenance, issue approved charges and transfer authority without granting all board members general access to private records. Document any owner decisions.
-3. **Make the current demo reliable and consistent before widening it.** Fix analytics contrast, tighten responsive tables and forms, remove remaining active hardcoded fallbacks, check empty and error states and verify all shortcuts. Exercise membership changes with an already open tab, stale property cookies, partial payments and paid-booking cancellations. Preserve user edits when refreshes occur.
+Use the current priorities in [section 12](#12-resume-here) for the immediate handoff. The following longer-term recommendations still apply.
+
+1. **Preserve the approved access matrix.** Sections 9 and 10 record the decisions. Continue testing the API, UI, notifications, downloads and exports with two properties. Keep the direct maintenance workflow.
+2. **Maintain self-management.** Preserve a single board manager appointment, personal record separation and a safe handoff. Keep renter access deferred. Track production recovery and offboarding in the pre-launch file.
+3. **Make the current demo reliable and consistent before widening it.** Include a regression case for the known Amenities booked-fees calculation when approved. Fix analytics contrast, tighten responsive tables and forms, remove remaining active hardcoded fallbacks, check empty and error states and verify all shortcuts. Exercise membership changes with an already open tab, stale property cookies, partial payments and paid-booking cancellations. Preserve user edits when refreshes occur.
 4. **Strengthen the record model and reports.** Normalize financial transactions, booking windows, unit membership history, work updates and role grants as needed. Define the reporting time zone and the meaning of each metric. Use dated changes for as-of history. Test late payments, partial payments, cancellations, cross-month moves, daylight saving boundaries and a zero denominator. Keep confidential detail out of board exports.
 5. **Extend incomplete operations only with agreed rules.** Prioritize the remaining items under phases 2–5 based on the user's next request. Add regression tests alongside each feature. A mock UI or seed example by itself should stay marked incomplete.
 6. **Separate future production work from this demo.** Real authentication, secure cookies over HTTPS, authorization review, migration and backup strategy, hosted PostgreSQL, private file storage, upload validation and scanning, delivery providers, privacy retention, audit infrastructure and payment integrations all require dedicated work and credentials. A platform-wide SaaS operator console, subscription billing, native app and public deployment have not been implemented.
@@ -227,7 +245,7 @@ Use isolated browser profiles when watching the same task as two people. If usin
 
 Suggested context to give another AI, along with access to the repository:
 
-> Read the repository AGENTS.md, resident-dashboard/AGENTS.md, resident-dashboard/PROGRESS.md and resident-dashboard/README.md. Work on the resident branch with the user's approval. Preserve the single MySuite app, the existing resident UI and the combined resident + board experience. Leave the old concierge prototype untouched. Review the phase tracker, explain the next proposed changes and wait for approval where required. Keep PROGRESS.md current with changes, checks and unfinished items. Do not treat the demo account picker, simulated payments or aggregate reports as production-ready.
+> Read the repository AGENTS.md, resident-dashboard/AGENTS.md, resident-dashboard/PROGRESS.md and resident-dashboard/README.md. Work on the resident branch with the user's approval. Preserve the single MySuite app, the existing resident UI and the combined resident + board experience. Leave the old concierge prototype untouched. Read sections 9–12 in particular. Phase C1 findings are open. Explain the next proposed scope and wait for approval before making fixes. Keep PROGRESS.md current with changes, checks and unfinished items. Do not treat the demo account picker, simulated payments or aggregate reports as production-ready.
 
 ### Template for future checkpoints
 
@@ -240,3 +258,208 @@ Suggested context to give another AI, along with access to the repository:
 | Verification | Commands, environments, identities, checks, pass/fail results and any untested paths |
 | Remaining | Specific unfinished behaviors, blockers and the next safe step |
 | Version control | Branch, checkpoint link or hash if known, push state and any uncommitted changes |
+
+## 9. Phase A permissions and verification
+
+**28 December 2026 · Local implementation verified · Branch `resident`**
+
+### Decisions now in effect
+
+- **A. Activity Log and handovers.** Concierge, managers, board members and technicians can read entries and open their attachments. Only concierge and managers write entries or handovers and resolve notes. Ordinary residents have no log access. Handover files display when present. The handover form still accepts text only.
+- **B. Service requests.** Concierge can read full open and completed requests at the active property, including all attachments, the reporter, priority, location, entry preference and latest saved work update. The technician works directly from one queue. The first update records the technician automatically. The existing second-technician conflict check remains in the background. There is no assignment step. The current record still holds only the latest technician note.
+- **C. Absences and visitors.** Managers and concierge can trace current, upcoming and historical notices, including emergency names, phone numbers, dates, preferences and notes. Search covers both lists. Notices stay current through the return date. Past notices are sorted by most recent return. Access covers the contact recorded on the notice. Other personal profile details remain private. Visitor permissions are unchanged.
+- **D. Documents.** Six audiences are active. Entire community includes owners, board members and managers. Staff only includes managers, concierge and technicians. Managers can deliver an owners-only PDF without gaining read access. The existing Board and management audience stays shared. Board only excludes managers. Individual delivery permits the recipient and managers to read. Existing delegated private delivery is unchanged. The approved tenant-only audience is deferred with renter accounts.
+- **E. Residents.** Owners are the only resident portal users for now. New owner and board accounts require a vacant suite. Existing tenant memberships are preserved without login access. The same eligibility rule applies to sign-in, open sessions, actions and property switching. New seeds use owners in all three communities.
+- **F. Self-management.** Phase B supersedes the initial deferral. An active board member can manage their property. See section 10 for that exception and its verification.
+
+### Access matrix
+
+Each column assumes an active membership in the selected community. “Own” follows the membership that owns the record, even if another person has the same suite number. A delegated board member keeps the resident and board experience. Delegation adds specific administrative tools. The table describes the original Phase A roles. For the appointed board manager, combine the resident and board rights with manager rights at that property as described in section 10.
+
+| Record or action | Resident | Resident + Board | Delegated board | Manager | Concierge | Technician |
+|---|---|---|---|---|---|---|
+| Resident profile, preferences and notifications | Own | Own | Own | Own notifications | Own notifications | Own notifications |
+| Personal charges | View and pay own | View and pay own | Own, can issue charges | View and issue for property | None | None |
+| Bookings | Manage own, see busy times | Same as resident | Same as resident | Read all | Read all | None |
+| Packages | View own | View own | View own | Register and release | Register and release | None |
+| Visitors | None | None | None | Check in and out | Check in and out | None |
+| Absences and emergency details | Submit and read own | Same as resident | Same as resident | All dates | All dates | None |
+| Activity Log and handovers, including files | None | Read | Read | Read, write and resolve | Read, write and resolve | Read |
+| Service requests | Submit and read own | Same as resident | Same as resident | Read all | Read all | Read all, start or update work directly |
+| Entire community PDFs | Read | Read and publish | Read and publish | Read and publish | None | None |
+| Owners only PDFs | Read | Read and publish | Read and publish | Publish only | None | None |
+| Board only PDFs | None | Read and publish | Read and publish | None | None | None |
+| Staff only PDFs | None | None | None | Read and publish | Read | Read |
+| Board and management PDFs | None | Read and publish | Read and publish | Read and publish | None | None |
+| Private PDFs | Receive own | Receive own | Receive own and send | Read and send | None | None |
+| Updates and events | Read and register for events | Also publish | Also publish | Publish and mark attendance | Read | Read |
+| Board business | None | Create, close, vote and decide | Same as board | Create and close, no vote or decision | None | None |
+| Financial overview | None | Shared budgets, expenses and reserves | Also record amounts | Record amounts and view resident accounts | None | None |
+| Analytics and exports | None | Active property | Active property | One or all managed properties | None | None |
+| Property, units, vendors and amenities | None | None | Manage | Manage | None | None |
+| Account administration | None | None | Create and deactivate non-managers, including other board members | Create accounts and deactivate eligible non-managers | None | None |
+| Change existing board status or delegation | None | None | None | Eligible members only | None | None |
+
+### Implementation and data
+
+- `backend/access.mjs`, `backend/actions.mjs`, `backend/app.mjs` and `backend/seed.mjs` enforce membership eligibility, document publishing and reading, delivery notifications and owner-only demo creation. Downloads reuse the parent record’s visibility. Existing `board` documents keep their meaning. Confidential files use `board-only`. Notification audiences are rechecked on new document alerts if a board appointment ends.
+- `resident/workspace.js`, `resident/documents.js` and `resident/service-requests.js` show the permitted options, audience descriptions, document labels, historical search, request details and attachment links. `tests/workflows.test.mjs` covers the changes. Updated `PROGRESS.md` and added the separate pre-launch file.
+- No schema change, migration, reset, dependency change or production deployment. No existing accounts, documents or SQLite records were rewritten. Notifications created before this update lack audience metadata. Previously delivered titles and already downloaded files cannot be recalled through these checks.
+
+### Verification and remaining work
+
+- **Integration tests.** macOS arm64, Node 26.14.0, Prisma 6.19.3. Used an isolated copy with `npm ci --ignore-scripts`, `npm run setup` and disposable SQLite test databases. Dependency downloads and loopback binding initially required sandbox approval. The original eight tests passed and the final `npm test` passed 11 of 11. The additional temporary single-technician test confirmed concierge visibility through scheduling, work in progress and completion. No existing database was used.
+- **Browser checks.** A temporary Playwright Core script ran against local Chrome 152 with fictional accounts at 1366 × 900 and 390 × 844. All 32 page, role and width checks passed without page errors or document-width overflow. Exercised owner creation, board-only and staff-only PDF publication, document search and download, permitted log downloads for all four readers, absence searches by historical name and phone, request details and technician controls. Checked the mobile absence layout after a fresh page load.
+- **Earlier review.** The initial baseline also verified 45 file requests across nine account scenarios, live delegation revocation, financial workbook community rows and owner isolation between properties. The old proposal to limit concierge request details, hide log attachments or remove past emergency contacts is superseded by the decisions above.
+- **Limits and next step.** The browser script was temporary. Firefox, Safari, production security and every spreadsheet cell remain unverified. The independent Amenities issue is still open. A confirmed $20 booking produced a null total because the report reads `amountCents` instead of `feeCents`. The C1 retest is recorded under H5 below. Keep the deferred work separate.
+- **Version control.** Phase A and Phase B are combined in the checkpoint described in section 12. The earlier integration checkpoint was `ee822d4`.
+
+## 10. Phase B self-managed communities
+
+**28 December 2026 · Implemented locally on `resident`**
+
+### Owner decision and scope
+
+The owner asked to implement self-management now by making one board member the manager. This supersedes the earlier deferral and the general restriction on combining management with a board membership for this case only. Renters remain deferred. No separate app, second login or mode switch was introduced.
+
+### Try it
+
+1. Sign into **Cedar Court** as **Sam Patel**. Use personal pages for Sam’s suite and Board Business for voting. Cedar Court starts with no professional manager.
+2. Open **Property Operations** for the whole community’s requests, parcels, absences, bookings, attendance, files and directory. The sidebar also provides Visitors, Activity Log, Financial Overview, Property & People, publishing, vendors and analytics.
+3. In **Property & People → Self-management**, choose **Nora Bell**, select **Transfer management** and confirm. Sam retains personal and board privileges. Nora receives manager access on her existing account and can transfer it back.
+4. At an existing managed property, a professional manager can appoint an eligible board member in the same panel. Appointment does not deactivate professional accounts. Ending an appointment without a successor requires an active professional manager with demo access.
+
+### Rules and assumptions
+
+| Area | Implemented behavior |
+|---|---|
+| Management | One appointment per property. Only the current board manager or a standalone manager can change it through the app. A candidate needs an active board membership, an owner unit and demo access in that property. |
+| Personal access | The member keeps their owner experience and board vote. Manager access permits reviewing individual balances, private PDFs, personnel and desk operations. Personal payments and booking cancellations still require exact membership ownership. |
+| Documents and reports | The appointee retains owner and confidential board access and gains staff documents and managerial detail. Property Operations contains the management file list. Reports and Excel for this appointment stay at the active property. Separate professional manager accounts keep their existing scope. |
+| Handover | The server checks the expected current appointment, records changes and notifies affected members in one transaction. A stale handoff fails. Transfer or end the appointment before deactivation or board removal. Server-side access changes on the next request. Open tabs check for changes every 12 seconds and when visible. |
+| Limited delegation | Older grants remain limited. Appointing a delegate replaces that grant. On handoff, the former board manager retains ordinary board and resident rights. |
+| Recovery | A trusted operator can provision or recover a local property without a professional manager using the documented command in [README.md](README.md). No public recovery route was added. |
+
+### Implementation and data
+
+- **Storage.** `prisma/schema.prisma` adds the optional `Property.boardManagerId` reference to a membership. Run `npm run setup` after stopping the server and backing up an existing database. No automatic conversions. Fresh databases include Cedar Court. Existing populated databases retain their communities and can use the appointment panel without resetting.
+- **Server.** `backend/access.mjs`, `backend/actions.mjs`, `backend/app.mjs`, `backend/reports.mjs`, `backend/seed.mjs` and `backend/appoint-board-manager.mjs` implement scoped access, transaction checks, status refresh, appointment history, the third demo property and local provisioning.
+- **Client.** `resident/workspace.js`, `resident/portal.js`, `resident/portal.css` and `resident/analytics.js` reuse the current workspace and visual language. The manager action is `board-manager` with `previousId` and `memberId`. The combined account opens `/resident/operations.html` for property tasks.
+- **Tests and documentation.** Updated `tests/workflows.test.mjs`, `README.md`, `PROGRESS.md` and `Concerns to Be Addressed Before Launching.md`. No changes to the separate concierge prototype, root app or dependency manifests.
+
+### Verification and limits
+
+- On macOS arm64 and Node 26.14.0, upgraded an isolated Phase A SQLite copy with `npm run setup`. All existing fields and rows matched, including 1,739 entries. No foreign key errors or automatic appointments. Separately tested the local operator command for an initial appointment, recovery, stale requests, a different property and a property with a professional manager.
+- The checkout had no existing app database or nested dependencies. Installed the locked packages from cache, initialized a fresh SQLite file, ran `npm test` and started the loopback demo on port 5188. All 15 tests passed in both the isolated copy and checkout. Verified the live login page lists Cedar Court, Sam and Nora. No existing database was reset.
+- Temporary Playwright tests in Chrome 152 passed 44 Phase B page and width checks and 32 Phase A regression checks at 1366 × 900 and 390 × 844. Tested package registration, request separation, personal pages, transfer, professional appointment and removal, and open-tab refresh. An initial test sampled a page before navigation completed. It passed after waiting for the destination.
+- This remains a fictional, passwordless local demo. Production identity checks, financial controls, access recovery and offboarding remain in the pre-launch file. Browser scripts ran outside the repository. Other browsers have not been verified. The separate Amenities fee total defect is still open for the next approved work.
+- Section 11 records the subsequent C1 findings. The previous approval for implementation covered A and B only.
+
+## 11. Phase C1 audit and handoff
+
+**28 December 2026 · Findings for review · No Phase C fixes applied**
+
+The user authorized a full audit and asked to see the findings before any fixes. During the audit the user requested a commit, a push and a detailed handoff so another AI can resume. This checkpoint contains the previously approved A and B implementation, the automated tests, the operating instructions, the pre-launch concerns and the C1 evidence below. The audit used an isolated copy and disposable fictional records. It made no product changes. Findings are still open. The remaining work is listed in section 12.
+
+### How to read the phases
+
+The numbered phases 1–7 in section 5 describe the original product areas and how much of each exists. The letters describe the subsequent review and improvement work. The A–F items in section 9 were decisions **within Phase A**. Its item C means absence permissions. **Phase C1** here means a review of the whole working demo.
+
+| Stage | What happened | Status at this checkpoint |
+|---|---|---|
+| A | Applied the approved access rules to the shared backend, navigation, record listings, actions, files and notices. Added owner eligibility checks and history search. | Implemented and tested. Section 9 gives the permission matrix. |
+| B | Added one property-specific board manager appointment, transfer and recovery. Split household pages from operational views and added a fictional self-managed community. | Implemented and tested. Section 10 gives the schema changes and walkthrough. |
+| C1 | Reviewed all six experiences, exercised cross-role workflows and checked reports, open tabs, persistence, navigation and responsive behavior. | First audit pass recorded here. Some controls and environments still need verification. No fixes approved. |
+| C2 | Proposed visual and interaction consistency work across the existing portal. | Pending user review. Preserve the resident design. |
+| C3 | Proposed workflow reliability and follow-through across accounts. | Pending user review. The proposed order in section 12 is a recommendation. |
+
+### Product understanding to carry forward
+
+1. **One action should create one shared record.** A repair belongs to the property and the household that reported it. The resident submits once, the technician can work immediately, and the concierge and manager can follow the entire request. Completion by the technician is sufficient. Keep the current single-technician workflow even when addressing staff turnover. Do not add a claim button, an unassigned column, triage or a manager approval step.
+2. **The front desk needs useful history.** Concierge and management can search the property’s current, upcoming and past absence notices, with emergency contact details and instructions as recorded at the time. The historical record should remain meaningful after a resident changes a contact. The separate My Account emergency contact list currently belongs to the owner. The audit confirmed the distinction. Clarify whether desk staff should also have a dedicated lookup of those contacts outside absence notices before expanding access. The existing privacy boundary is described in section 9.
+3. **Reading the Activity Log includes its attachments.** Concierge and managers can write and resolve handovers. Ordinary board members and technicians can read the log and its files. Ordinary residents cannot. A board manager can write by virtue of the manager appointment. The log is a staff record of daily operations. It is separate from the system’s record of database changes.
+4. **Resident means owner for this release.** Keep existing renter records intact. Defer renter sign-in, renter documents, simultaneous occupancy and decisions about turnover to the [pre-launch list](Concerns%20to%20Be%20Addressed%20Before%20Launching.md). The user brought self-management forward. It is already implemented.
+5. **A board member can manage a self-managed property.** Keep one account with personal pages, board business and manager tools. A personal payment or cancellation must use that person’s own membership. Use Property Operations for building-wide records. Transferring management must leave the former manager’s household and board access intact. Limited delegation is a different grant. No one gets manager rights at another community from this appointment.
+6. **Publish to the selected audience.** Preserve all six active audiences and the ability to deliver an owners-only PDF without retaining manager read access. A board manager is still an owner and a board member. Verify listings, notifications, file downloads and access after a role change together. The words “Entire community” currently mean owners, board members and management. Use “Staff only” for staff.
+7. **Use the resident interface as the reference.** Preserve current navigation, typography, colours, spacing and light/dark behavior. Keep the shared app and existing endpoints. Inspect the live template chosen by the server before editing a similarly named prototype. Treat fixed weather, sample money, sample accounts and security toggles as demo content. Do not connect real providers or introduce new business policies without agreement.
+
+### What was actually checked
+
+The isolated copy matched 168 files by SHA-256 across `backend/`, `resident/`, `shared/`, `assets/`, the schema, manifests, integration tests and the pre-audit handoff. The checks used the Express app on a temporary loopback port, a fresh SQLite database for each run, the built-in seed and Chrome 152 on macOS. They did not submit data to the user’s running demo. The scripts and screenshots stayed outside the repository. The durable automated suite is `tests/workflows.test.mjs`.
+
+| Account experience | Demo membership | Pages or views | Review focus |
+|---|---|---:|---|
+| Resident | Maria, `bow-101` | 11 | Personal records, charges, booking, service, notices, contacts and files |
+| Resident + Board Member | Alex, `bow-1204` | 16 | Personal pages, shared governance, board reporting and log access |
+| Manager | Sarah, `bow-manager` | 18 | Cross-property reporting, records, publishing and administration |
+| Concierge | Jordan, `bow-concierge` | 12 | Desk queues, search, files, deliveries and absence history |
+| Technician | Marcus, `bow-technician` | 8 | Direct work queue, updates and read-only log |
+| Board Member + Manager | Sam, `cedar-1204` | 27 | 20 navigation destinations including the operations overview, plus seven operational subviews |
+
+- **92 role and view combinations, 276 width checks.** Visited each permitted page from the server navigation list at widths 1366, 768 and 390 pixels. Each loaded without a page exception, observed local HTTP error or document-wide horizontal overflow. The theme toggle reached dark mode for each combination. At phone width, opened the menu and navigated to My Account in all six experiences. A successful load does not establish that every nested control works or that contrast is adequate.
+- **Regression baseline.** All 15 integration tests passed. Reran the earlier temporary browser suites with 32 Phase A and 44 Phase B page and width checks. Those overlap the route review. Section 6 lists the durable scenarios. The earlier browser checks cover the audience rules, attachment access, history search, owner provisioning, operations, transfers and open-tab revocation.
+- **Interactive review.** Exercised page search, Help, account menu, logout, profile details, phone and contact creation, vehicles, pets, authorizations, partial card payment, payment history, service submission and completion, absence submission and desk search, booking and cancellation, events, document layout, sorting, search, file actions and notification read state. Checked empty search results in Packages and the vendor directory. Created a new owner and loaded all 11 personal pages. Checked two simultaneous tabs and separate sessions. Staff actions were exercised through a combination of browser interactions and direct calls to the local app.
+- **Analytics.** Switched through all seven sections, selected metrics and chart periods, tested a seven-day filter and both manager scopes. Loaded all seven Excel responses in ExcelJS and checked for non-finite numeric values. Only Amenities produced such values in this run. Tested a property change with an older report open in another tab.
+- **Retests.** An initial profile test tried to open a second tab in a single-page test context. Rerunning with a shared browser context reproduced the lost contact. A collapsed absence initially hid its detail from the test. Searching by phone and expanding the result confirmed the correct contact. A two-page PDF was used to verify upload metadata. These are the final observations below.
+
+### Open findings
+
+Priorities reflect the impact on this demo. High means a misleading session, lost or misattributed data, an unreliable financial result or blocked work. Medium means an incorrect or confusing workflow with a workaround or an unsettled rule. Low means misleading presentation. No critical issue was established by this pass. This is a functional review, with no production security certification.
+
+#### High priority
+
+| ID | Reproduction and observed result | Where to investigate and what a fix must prove |
+|---|---|---|
+| H1 | **One Log out link leaves the session active.** Open My Account as Maria. The sidebar has two Log out controls. The lower anchor returns to Home and the existing session still returns HTTP 200 for `/api/state`. The form sends a logout request and the same check returns 401. The duplicate also appeared for Alex and Sam. | `backend/app.mjs` replaces the sidebar through the first closing div. `resident/my-account.html` contains another div inside it. Render one working sign-out action. Check desktop, mobile, Back and a second tab for all three owner experiences. Until fixed, use the account menu’s Log out form. |
+| H2 | **Saving an older profile can erase a newer emergency contact.** Open My Account twice for the same owner. Add a second contact in tab A. Change only email in tab B and save. The stored contact count fell from two to one, with no warning. | `resident/my-account.js` submits the entire local state. The profile action in `backend/actions.mjs` replaces it. Test section-level writes or a version check with conflict recovery. An unrelated edit must retain both contacts and preserve any unsaved input. |
+| H3 | **An older Analytics tab can export the wrong property.** As Sarah, leave a current-property report for The Point on the Bow open. Switch to Parkview Gardens in another tab of the same browser. Immediately click Excel in the first tab. The visible report still named The Point. The workbook’s Communities sheet named Parkview Gardens. Sarah manages both properties. A stale write correctly returned an account-change error. | Review `resident/analytics.js`, `resident/portal.js`, `backend/app.mjs` and `backend/reports.mjs`. Bind reads and exports to the expected active membership and scope. If they change, require a refresh before exporting. Test current-property, all-properties and board scopes. |
+| H4 | **Partial payment shows three incompatible figures.** On a $550 charge select the demo Visa and type $100. Selected Charges stayed $550 and Processing Fee stayed $16.25, while the Pay button showed $103.20. History recorded $100. No real payment occurred. | `resident/payments-page.js` updates only some figures on amount input. The pay action records principal. Recalculate the whole checkout from one selection and clearly separate principal, fee and total in the simulation. Decide how fees should appear in history before changing accounting. |
+| H5 | **Booked fees disappear from reports.** Created a $40 amenity and a confirmed booking. Booking and charge each stored 4,000 cents. The Amenities report had seven confirmed bookings and returned null for Booked fees. In the test workbook, non-finite numbers appeared in Amenities B5 and C5, Trend column F and Communities E2. | The sum helper in `backend/reports.mjs` reads `amountCents`. Bookings carry `feeCents`. Add a focused test for confirmed, cancelled, free and empty sets, then verify JSON, prior period, trends, individual communities and numeric workbook cells. Keep charge totals independent. |
+| H6 | **A replacement technician cannot finish an existing job.** Start or schedule a request as Marcus. Deactivate his membership and add a replacement technician. The request remains visible but has no update controls. A progress attempt returned 409 because the previous technician ID is still attached. | Check `membership` and `progress` in `backend/actions.mjs` and the request controls in `resident/workspace.js`. Agree how work passes to a successor when the old membership ends. Preserve history, the active-worker conflict check and the single direct queue. |
+| H7 | **A stale close can replace a board record.** Close a motion with one summary and submit another close for the same item from stale state. Both were accepted. The second summary replaced the first. Meetings and projects share this action. Only the motion case was reproduced. | The `close` action in `backend/actions.mjs` needs a final-state check. Test competing submissions. A later correction should be intentional, attributed and traceable. Preserve the original minutes or summary. |
+
+#### Medium priority
+
+| ID | Reproduction and observed result | Follow-up and acceptance criteria |
+|---|---|---|
+| M1 | **Other users miss updates.** With five sessions open, a request update signalled the owner and relevant staff. A visitor check-in signalled desk staff. Booking, cancellation, payment, registration, attendance, a community PDF, a governance item and a vote changed none of the five revision values. A new PDF was absent after 12.8 seconds and appeared with its alert after a manual reload. | Compare `refreshReaders()` in `backend/app.mjs` with the polling logic in `resident/portal.js`. Define the intended readers per event. Verify refreshed lists, bells and badges without interrupting a draft or signalling unrelated households. Check private and owners-only documents separately. |
+| M2 | **Cancellation checks dates without a consistent time cutoff.** A controlled same-day fixture with an elapsed time window could be cancelled through the action and its unpaid fee became void. The fixture used a deliberately short past interval, outside normal booking hours, to isolate the date check. The resident UI considers a booking upcoming until its end. A separate $40 future booking paid by $12 left $12 paid and $28 void after cancellation. | Review `resident/amenities-data.js`, `resident/amenities-page.js` and the booking, pay and cancel actions. Ask the user when cancellation closes and how paid or partially paid fees should be handled. Verify a normal in-hours booking with a controlled clock, adjacent slots, overnight cases and both sides of the cutoff. Keep existing transactions intact. |
+| M3 | **A completed job can still promise a future visit.** Submit as Maria, schedule a future date as the technician, place on hold, then complete. The expanded resident request showed Completed alongside a future Scheduled visit. Only the latest technician note remained in the current record. | Separate the active visit from prior schedule history. Check `backend/actions.mjs`, `resident/service-requests.js` and `resident/workspace.js` across hold, reschedule and completion. Confirm which notes the resident should see. |
+| M4 | **A repeated visitor checkout changes departure time.** Two checkout calls for one visit both succeeded and recorded different timestamps. The handover resolve path also lacks a final-state check by source inspection. | Use the existing pickup and vote checks as examples in `backend/actions.mjs`. Reproduce from two staff sessions, preserve the first departure time and resolver, and give the second user a clear result. |
+| M5 | **Registration can remain open after an event starts.** An event published for 00:01 earlier on the same Edmonton day accepted a new registration. Both the UI and server compare only calendar dates. The manager could mark attendance. | Check `resident/events-page.js` and `backend/actions.mjs`. Confirm the intended registration and cancellation cutoff and the treatment of past event entry. Verify the boundary in the property time zone. |
+| M6 | **Three PDF actions all download the upload.** Search for a new two-page community PDF. Preview, Open in new tab and Download each downloaded the same file. Its stored page count was one. Seeded documents use a different preview path. | `resident/documents.js` routes uploads directly to the attachment endpoint. The document action sets one page for every upload. Offer only supported actions or implement an approved preview. Omit unknown page counts or calculate them. Keep the same audience checks for every path. |
+| M7 | **Dark Analytics is difficult to read.** The manager overview showed very pale metric values on pale cards. Inactive tabs, Print / PDF and several header controls were also hard to distinguish. | Inspect computed styles for `resident/analytics.js` output, `resident/portal.css` and inherited theme styles. Verify all seven views in both themes, including hover, keyboard focus, empty data, small screens and print. A formal contrast audit is pending. |
+| M8 | **Two Home shortcuts open the wrong view.** In Maria’s Violations card, View All lands on My Account with Profile selected. The Payments card’s History link opens payment entry. The history button on Payments works. | Trace `resident/dashboard-designs.js` and `resident/home-priority.js` against the active handlers in `resident/my-account.js` and `resident/payments-page.js`. Use supported destinations. Open the correct list directly and check Back, refresh and empty states. |
+| M9 | **The directory can identify a former technician as current.** After replacing Marcus in the turnover test, a new resident snapshot still listed Marcus as the building technician. The contact record is separate from the worker membership. | Review `backend/seed.mjs`, `backend/access.mjs` and `shared/contact-directory-data.js`. Establish which contacts should follow a staffing change and which belong to permanent service lines. Verify the directory after changing staff and after a manager transfer. |
+
+#### Lower priority and demo limitations
+
+- **L1 · Misleading controls.** On the ordinary owner’s Home page the weather tile exposes a board-badge toggle label even though this owner cannot toggle a board badge. The avatar advertises colour cycling. Its click and Settings both opened the same account menu. Review render order in `dashboard-designs.js`, `reference-layout.js`, `home-topbar.js` and `portal.js`. Keep keyboard labels aligned with actual behavior.
+- **L2 · Fixed sample content.** A newly created owner at The Point saw a notice addressed to Cornerstone residents. Weather text was identical across the two sampled community homes. A fresh owner with zero charges inherited two demo payment methods and enabled Auto-Pay. Review seed text and the defaults in `resident/payments-page.js`. Label fictional defaults clearly and check a genuinely empty property before release.
+- **Simulated controls.** SMS 2FA could display enabled with no phone configured. The stored profile flag changed. The demo login picker still requires no code. Auto-Pay, adding a payment label and card payments do not provide a real financial integration. Keep these simulations explicit. Production identity, delivery, payments, retention, recovery, backups and file storage remain separate launch work.
+- **Scope clarification.** A phone number added only to My Account → Emergency Contacts was absent from the concierge snapshot. A phone entered on an absence was searchable and visible to the desk after opening the matching notice. The approved historical absence workflow passed. A separate general emergency directory would require deciding who can read it, what it contains and how past information is retained.
+
+## 12. Resume here
+
+### First message and approval boundary
+
+Read this file in full, including the access matrix and the pre-launch file. Review the current files and confirm the working directory before proposing changes. The latest instruction authorized documenting, committing and pushing this checkpoint. It did not authorize Phase C fixes. Present the highest-impact findings, identify the proposed batch and wait for the owner’s approval. Follow both AGENTS files for any new Git operation. Keep this file current throughout development.
+
+### Remaining C1 checks
+
+- [ ] **Finish the control inventory.** Record each remaining control, role, precondition, expected effect, observed result and persistence after reload and sign-out. Cover nested dialogs, keyboard-only activation, filter reset and empty states, invalid values, interrupted saves, stale tabs and double submissions. Route coverage is complete for the six tested experiences. Exhaustive control coverage is still open.
+- [ ] **Personal workflows.** Check every Home card and badge, the remaining profile tabs, payment method creation and preference persistence across sign-in, a fully paid cancellation, daily rental visibility, date boundaries, package paging, event cancellation and each document audience’s browser file actions. Review all notification titles and read-state changes after a role transfer.
+- [ ] **Staff and governance.** Run two live sessions for concurrent log entry, handover resolution, package pickup and visitor checkout. Compare desk and technician queues during a staff change. Test every management form with valid, invalid and duplicate records. Exercise meeting minutes, approvals, projects, voting, attendance, delegation and revocation with old tabs open. Retain a working manager throughout. Check an empty community and a property with existing records.
+- [ ] **Reports.** Independently reconcile the seven reports with known records and every worksheet. Include zero denominators, month boundaries, late and partial payments, cancellations, time zones, daylight saving, scope changes, small groups, print pagination and board privacy. Current summaries use a mixture of creation dates, payment dates and current status. They cannot reconstruct every prior state.
+- [ ] **Environments.** Convert the important browser reproductions into repeatable checks after approval. Cover Safari and Firefox, physical touch devices, screen readers, keyboard focus, theme contrast, slow networks and larger data sets. No load test, production security review, backup recovery drill or public deployment was performed in C1.
+
+### Recommended sequence after approval
+
+1. Finish outstanding audit cases or agree on a first repair batch. Start with H1–H3 because a user can remain signed in, lose saved contact data or export a report for the wrong community. Reproduce each failure before changing the implementation. Verify behavior in two browser tabs, across all relevant roles and after sign-out.
+2. Reconcile checkout and reporting with H4–H5. Test full, partial and no-fee examples. Ask for decisions on fee representation and cancellation treatment before changing monetary policy. Then address H6–H7 and M4 so staff turnover and concurrent work preserve records.
+3. Review C2 visual changes and C3 workflow changes with the owner. Keep the current design, prioritize the affected components and verify the same behavior for board managers on both personal and operational pages. Keep optional scope and launch work separate.
+4. After each approved batch, run `npm test` from `resident-dashboard/`, repeat the focused browser steps and check the unaffected roles. Update the matching finding with status, changed files, results and remaining limitations. Preserve the original reproduction so it can become a regression test.
+
+### Checkpoint contents
+
+The parent revision is [ee822d4](https://github.com/shahzebahmed1/MySuite/commit/ee822d42883994d6b4d2dc680a284a697b916560). The requested single checkpoint is titled **Implement portal permissions and self-management, and document the C1 audit** on [resident](https://github.com/shahzebahmed1/MySuite/tree/resident/resident-dashboard). Sections 9 and 10 identify the application, schema, seed and test changes. The handoff and README describe startup and recovery. The launch concerns remain in their own file. No unrelated root files, separate concierge prototype, dependency installation, SQLite data, backups, browser scripts or screenshots belong to this checkpoint. Pushing the branch does not deploy the app.

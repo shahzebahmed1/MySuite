@@ -43,7 +43,7 @@
         return `<option value="${h(v)}">${h(l)}</option>`;
       })
       .join('')}</select></label>`;
-  const residents = people.filter((p) => p.suite && p.active);
+  const residents = people.filter((p) => p.suite && p.active && p.owner !== false);
   const recipient = () =>
     select(
       'Resident',
@@ -63,11 +63,35 @@
   const quick = (action, row, label, values = {}) => form(action, '', label, { id: row.id, ...values });
   const detail = (title, inside, info = '') =>
     `<details><summary>${h(title)} ${info}</summary>${inside}</details>`;
+  const operationViews = new Map([
+    ['home', 'Overview'],
+    ['service-requests', 'Service requests'],
+    ['packages', 'Packages'],
+    ['long-term-absence', 'Absences'],
+    ['amenities', 'Bookings'],
+    ['events', 'Attendance'],
+    ['documents', 'Documents'],
+    ['contact-directory', 'Directory'],
+  ]);
+  const link = (key) =>
+    page === 'operations' && operationViews.has(key) ? 'operations.html?view=' + key : key + '.html';
+  function operations() {
+    const requested = new URLSearchParams(location.search).get('view');
+    const current = operationViews.has(requested) ? requested : 'home';
+    const tabs = Array.from(
+      operationViews,
+      ([key, label]) => `<a href="${link(key)}" ${key === current ? 'aria-current="page"' : ''}>${label}</a>`,
+    ).join('');
+    return `<nav class="ms-operations" aria-label="Property operations">${tabs}</nav>` + views[current]();
+  }
   const metrics = (items) =>
-    `<div class="ms-stats">${items.map(([label, value, url]) => `<${url ? 'a href="' + url + '.html"' : 'div'}><span>${h(label)}</span><strong>${h(value)}</strong></${url ? 'a' : 'div'}>`).join('')}</div>`;
+    `<div class="ms-stats">${items.map(([label, value, url]) => `<${url ? 'a href="' + link(url) + '"' : 'div'}><span>${h(label)}</span><strong>${h(value)}</strong></${url ? 'a' : 'div'}>`).join('')}</div>`;
   const work = rows('request').filter((x) => x.status !== 'completed');
   const pending = rows('package').filter((x) => x.status === 'pending');
-  const absences = rows('absence').filter((x) => x.returnDate >= day());
+  const today = day();
+  const absences = rows('absence')
+    .filter((x) => x.returnDate >= today)
+    .sort((a, b) => a.awayFrom.localeCompare(b.awayFrom));
   const requestLine = (r) => line(r.title, 'Suite ' + r.suite + ' · ' + when(r.createdAt), tag(r.status));
   function home() {
     const cards = [['Open requests', work.length, 'service-requests']];
@@ -89,7 +113,7 @@
       grid(
         panel(
           'Service requests',
-          list(work.slice(0, 5), requestLine) + '<a href="service-requests.html">View requests →</a>',
+          list(work.slice(0, 5), requestLine) + `<a href="${link('service-requests')}">View requests →</a>`,
         ) +
           panel(
             'Latest activity',
@@ -156,7 +180,9 @@
           '<p>What the next shift needs to know.</p>' +
             list(
               open('handover'),
-              (r) => line(r.note, r.date + ' · ' + r.by, me.desk ? quick('resolve', r, 'Resolve') : ''),
+              (r) =>
+                line(r.note, r.date + ' · ' + r.by, me.desk ? quick('resolve', r, 'Resolve') : '') +
+                attachments(r),
               'No outstanding handover notes.',
             ) +
             noteForm +
@@ -164,7 +190,7 @@
               'Resolved notes',
               list(
                 rows('handover').filter((r) => r.status === 'resolved'),
-                (r) => line(r.note, 'Resolved by ' + r.resolvedBy),
+                (r) => line(r.note, 'Resolved by ' + r.resolvedBy) + attachments(r),
               ),
             ),
         ),
@@ -200,6 +226,12 @@
           [r.location, r.category, when(r.createdAt)].filter(Boolean).join(' · '),
           tag(r.permissionToEnter ? 'Entry authorized' : 'Contact before entry'),
         ) +
+          (r.reportedBy || r.priority
+            ? line(
+                r.reportedBy ? 'Reported by ' + r.reportedBy : 'Request details',
+                r.priority ? 'Priority: ' + r.priority : '',
+              )
+            : '') +
           (r.technicianName ? line(r.technicianName, [r.date, r.workNote].filter(Boolean).join(' · ')) : '') +
           attachments(r) +
           actions,
@@ -271,18 +303,61 @@
       ),
     );
   }
+  function boardManagement() {
+    if (!me.manager) return '';
+    const current = people.find((p) => p.boardManager);
+    const eligible = residents.filter((p) => p.role === 'board' && p.demo && !p.boardManager);
+    const hasManager = people.some((p) => p.role === 'manager' && p.active && p.demo);
+    const previousId = current?.id || '';
+    const history = rows('board-manager-change');
+    return panel(
+      'Self-management',
+      (current
+        ? line(current.name, 'Suite ' + current.suite, tag('Board manager'))
+        : '<p>One board member can manage this property using their existing account.</p>') +
+        '<p>The appointed member keeps their personal and board access and gains manager access to operations, individual charges and private documents.</p>' +
+        (eligible.length
+          ? form(
+              'board-manager',
+              select(current ? 'New board manager' : 'Board member', 'memberId', [
+                ['', 'Choose a board member'],
+                ...eligible.map((p) => [p.id, p.name + ' · Suite ' + p.suite]),
+              ]),
+              current ? 'Transfer management' : 'Appoint manager',
+              { previousId },
+            )
+          : empty('Add another owner with portal access to the board to make an appointment.')) +
+        (current && hasManager
+          ? form('board-manager', '', 'End board appointment as manager', { previousId, memberId: '' })
+          : '') +
+        (history.length
+          ? detail(
+              'Appointment history',
+              list(history, (entry) =>
+                line(
+                  (entry.previousName || 'No board manager') + ' → ' + (entry.nextName || 'No board manager'),
+                  entry.by + ' · ' + when(entry.createdAt),
+                ),
+              ),
+            )
+          : ''),
+    );
+  }
   function management() {
     const vacant = portal.units.filter((u) => u.occupancy === 'Vacant');
     const members = list(
       people.filter((p) => p.active),
       (p) => {
         let buttons = '';
-        if (p.id !== me.id && p.role !== 'manager') {
+        if (p.id !== me.id && p.role !== 'manager' && !p.boardManager) {
           const op = (operation, label) => quick('membership', p, label, { memberId: p.id, operation });
-          if (me.role === 'manager' && p.suite) {
+          if (me.manager && p.suite) {
             buttons += op('board', p.role === 'board' ? 'End board term' : 'Add to board');
             if (p.role === 'board')
-              buttons += op('delegate', p.delegated ? 'Remove admin access' : 'Grant admin access');
+              buttons += op(
+                'delegate',
+                p.delegated ? 'Remove limited admin access' : 'Grant limited admin access',
+              );
           }
           buttons += op('remove', 'Deactivate');
         }
@@ -299,25 +374,26 @@
         ['board', 'Resident + Board Member'],
         ['technician', 'Technician'],
         ['concierge', 'Concierge'],
-        ...(me.role === 'manager' ? [['manager', 'Manager']] : []),
+        ...(me.manager ? [['manager', 'Manager']] : []),
       ]) +
       field('Full name', 'name') +
       select(
-        'Suite (residents only)',
+        'Suite (owners only)',
         'unitId',
         vacant.length ? vacant.map((u) => [u.id, u.suite]) : [['none', 'Add a suite first']],
       ) +
-      select('Occupancy', 'occupancy', ['Owner', 'Tenant']);
+      '<small>Resident and board accounts are for owners only.</small>';
     return grid(
       panel('Residents and staff', members) +
         panel(
           'Units',
           list(portal.units, (u) => line('Suite ' + u.suite, '', tag(u.occupancy))),
         ),
-      panel(
-        'Property settings',
-        form('property', field('Property name', 'name', 'text', building.name), 'Save name'),
-      ) +
+      boardManagement() +
+        panel(
+          'Property settings',
+          form('property', field('Property name', 'name', 'text', building.name), 'Save name'),
+        ) +
         panel('Add a unit', form('unit', field('Suite number', 'suite'), 'Add unit')) +
         panel('Create a demo account', form('member', add, 'Create account')),
     );
@@ -345,20 +421,23 @@
         form(
           'document',
           title() +
-            select('Audience', 'audience', [
-              ['community', 'Entire community'],
-              ['board', 'Board and management'],
-            ]) +
+            select(
+              'Audience',
+              'audience',
+              portal.publishingOptions.filter(([key]) => key !== 'private'),
+            ) +
+            '<small class="ms-wide" id="audience-note" aria-live="polite"></small>' +
             files(true),
           'Share PDF',
         ),
       ) +
-        (me.admin
+        (portal.publishingOptions.some(([key]) => key === 'private')
           ? panel(
-              'Private document',
-              form('document', title() + recipient() + files(true), 'Share with resident', {
-                audience: 'private',
-              }),
+              'Private document for one owner',
+              '<p>The selected owner and property managers can read this PDF.</p>' +
+                form('document', title() + recipient() + files(true), 'Share with owner', {
+                  audience: 'private',
+                }),
             )
           : ''),
     );
@@ -369,7 +448,7 @@
       metrics([
         ['Expenses', money(sum(rows('expense')))],
         ['Operating budgets', money(sum(rows('budget')))],
-        ...(me.role === 'manager'
+        ...(me.manager
           ? [
               ['Collected', money(sum(charges.filter((r) => r.status === 'paid')))],
               ['Outstanding', money(sum(charges.filter((r) => r.status === 'due')))],
@@ -384,7 +463,7 @@
             (r) => line(r.title, r.kind + ' · ' + when(r.createdAt), tag(money(r.amountCents))),
           ),
         ) +
-          (me.role === 'manager'
+          (me.manager
             ? panel(
                 'Resident accounts',
                 list(charges, (r) =>
@@ -504,8 +583,38 @@
       ),
     );
   }
+  function absencePanels(query = '') {
+    const past = rows('absence')
+      .filter((r) => r.returnDate < today)
+      .sort((a, b) => b.returnDate.localeCompare(a.returnDate));
+    const matches = (r) =>
+      [r.suite, r.residentName, r.emergencyName, r.emergencyPhone, r.awayFrom, r.returnDate, r.notes]
+        .join(' ')
+        .toLowerCase()
+        .includes(query);
+    const record = (r) =>
+      detail(
+        ['Suite ' + r.suite, r.residentName].filter(Boolean).join(' · '),
+        line('Emergency contact', [r.emergencyName, r.emergencyPhone].filter(Boolean).join(' · ')) +
+          line(
+            [
+              r.holdPackages ? 'Hold packages' : '',
+              r.waterOff ? 'Water off' : '',
+              r.checkResidence ? 'Check suite' : '',
+            ]
+              .filter(Boolean)
+              .join(' · '),
+            r.notes,
+          ),
+        `<small>${h(r.awayFrom)} – ${h(r.returnDate)}</small>`,
+      );
+    const section = (title, records) =>
+      panel(title, list(records.filter(matches), record, query ? 'No matching absences.' : 'No absences.'));
+    return section('Current and upcoming absences', absences) + section('Past absences', past);
+  }
   const views = {
     home,
+    operations,
     management,
     governance,
     finance,
@@ -535,25 +644,10 @@
         panel('Check in', form('visitor', recipient() + field('Visitor name', 'name'), 'Check in')),
       ),
     'long-term-absence': () =>
-      panel(
-        'Current and upcoming absences',
-        list(absences, (r) =>
-          detail(
-            'Suite ' + r.suite + ' · ' + r.awayFrom + ' – ' + r.returnDate,
-            line(r.emergencyName, r.emergencyPhone) +
-              line(
-                [
-                  r.holdPackages ? 'Hold packages' : '',
-                  r.waterOff ? 'Water off' : '',
-                  r.checkResidence ? 'Check suite' : '',
-                ]
-                  .filter(Boolean)
-                  .join(' · '),
-                r.notes,
-              ),
-          ),
-        ),
-      ),
+      '<div class="ms-actions"><label>Search absences<input id="absence-search" type="search" placeholder="Suite, name or date"></label></div>' +
+      '<div id="absence-results">' +
+      absencePanels() +
+      '</div>',
     resources: () =>
       grid(
         panel(
@@ -603,7 +697,7 @@
         list(rows('document'), (r) =>
           line(
             r.title,
-            r.audience,
+            r.audienceLabel,
             attachments(r) ||
               (r.sections
                 ? detail(
@@ -627,7 +721,7 @@
           rows('announcement').filter((r) => r.type === 'event'),
           (r) =>
             line(r.title, r.eventWhen + ' · ' + r.body) +
-            (me.role === 'manager'
+            (me.manager
               ? detail(
                   'Attendance',
                   list(
@@ -658,6 +752,25 @@
     document.querySelector('.topbar-heading')?.remove();
   }
   root.innerHTML = views[page]();
+  const audience = root.querySelector('select[name="audience"]');
+  if (audience) {
+    const descriptions = {
+      community: 'All owners, including board members, and property managers can read this PDF.',
+      owners: 'Only owners, including board members, can read this PDF.',
+      board: 'Board members and property managers can read this PDF.',
+      'board-only': 'Only board members can read this PDF, including any board member serving as manager.',
+      staff: 'Managers, concierge and service technicians can read this PDF.',
+    };
+    const explain = () => {
+      root.querySelector('#audience-note').textContent = descriptions[audience.value];
+    };
+    audience.setAttribute('aria-describedby', 'audience-note');
+    audience.addEventListener('change', explain);
+    explain();
+  }
+  root.querySelector('#absence-search')?.addEventListener('input', (e) => {
+    root.querySelector('#absence-results').innerHTML = absencePanels(e.target.value.trim().toLowerCase());
+  });
   root.querySelector('#log-day')?.addEventListener('change', (e) => {
     if (e.target.value) location.search = '?day=' + e.target.value;
   });
@@ -666,6 +779,16 @@
     if (!f.dataset.op) return;
     event.preventDefault();
     const data = Object.fromEntries(new FormData(f));
+    if (f.dataset.op === 'board-manager') {
+      const next = people.find((p) => p.id === data.memberId);
+      const current = people.find((p) => p.id === data.previousId);
+      const notice = next
+        ? `Appoint ${next.name} as manager of ${building.name}?` +
+          (next.delegated ? ' This replaces their limited admin access.' : '')
+        : 'End the board manager appointment and leave management with the existing property manager?';
+      if (!confirm(notice + (current ? ` ${current.name} will keep personal and board access only.` : '')))
+        return;
+    }
     if (data.operation === 'remove' && !confirm('Deactivate this account and end access to this community?'))
       return;
     const error = f.querySelector('[role=alert]'),
@@ -675,6 +798,10 @@
     try {
       if (f.elements.namedItem('files')) data.files = await encodeFiles(f.elements.namedItem('files').files);
       await sendAction(f.dataset.op, data);
+      if (f.dataset.op === 'board-manager' && me.boardManager) {
+        location.replace('./');
+        return;
+      }
       sessionStorage.setItem('saved', '1');
       location.reload();
     } catch (err) {

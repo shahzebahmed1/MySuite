@@ -541,3 +541,28 @@ html[data-home-mode='dark'] .suite-ui {
   right: 18px;
   box-shadow: 0 4px 18px #10233a33;
 }
+
+/* Use the existing workspace panels for property-wide tasks on a board member's account. */
+.suite-ui .ms-operations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 5px;
+  margin-bottom: 18px;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+}
+.suite-ui .ms-operations a {
+  padding: 9px 12px;
+  border-radius: 9px;
+  color: var(--sub);
+}
+.suite-ui .ms-operations a:hover {
+  background: var(--pale);
+  color: var(--ink);
+}
+.suite-ui .ms-operations a[aria-current='page'] {
+  background: #205ad8;
+  color: white;
+}

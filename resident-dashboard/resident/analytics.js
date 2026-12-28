@@ -42,7 +42,7 @@
     <label>Period<select name="period"><option value="1">Today</option><option value="7">Last 7 days</option><option selected value="30">Last 30 days</option><option value="90">Last 90 days</option><option value="year">Year to date</option><option value="custom">Custom dates</option></select></label>
     <label>From<input type="date" name="start" required value="${shift(today, -29)}"></label>
     <label>Through<input type="date" name="end" required value="${today}"></label>
-    ${portal.properties.length > 1 ? '<label>Scope<select name="all"><option value="no">Current property</option><option value="yes">All managed properties</option></select></label>' : ''}
+    ${portal.me.role === 'manager' && portal.properties.length > 1 ? '<label>Scope<select name="all"><option value="no">Current property</option><option value="yes">All managed properties</option></select></label>' : ''}
     <button type="submit">Apply</button><a id="excel">Excel ↓</a><button type="button" class="secondary" id="print">Print / PDF</button></form><div id="results" aria-live="polite"></div>`;
   const form = root.querySelector('form'),
     out = root.querySelector('#results');
@@ -70,7 +70,11 @@
       items
         .map(([k, v]) => `<div class="ms-line"><strong>${h(k)}</strong><span>${h(v)}</span></div>`)
         .join('') || '<p>No activity for this period.</p>';
-    const target = portal.pages.find((p) => p.key === links[index]);
+    const destination = portal.pages.find((p) => p.key === links[index]);
+    const target =
+      portal.me.boardManager && ['service-requests', 'amenities'].includes(links[index])
+        ? { ...destination, href: 'operations.html?view=' + links[index] }
+        : destination;
     const multi = r.properties.length > 1;
     out.innerHTML = `<p>${h(r.properties.map((p) => p.name).join(' + '))} · ${r.start} to ${r.end} · Compared with ${r.previous} to ${shift(r.start, -1)}</p>
       <div class="ms-stats ms-pick">${metrics

@@ -1,4 +1,12 @@
-import { visible, publicEntry, fileSelection, titles } from './access.mjs';
+import {
+  visible,
+  publicEntry,
+  fileSelection,
+  titles,
+  portalMember,
+  documentReaders,
+  publishingOptions,
+} from './access.mjs';
 export function check(condition, message = 'Access denied.', status = 403) {
   if (!condition) throw Object.assign(new Error(message), { status });
 }
@@ -36,6 +44,74 @@ function uploads(files = []) {
     return { bytes, name: f.name.replace(/[^\w. -]/g, '_') };
   });
 }
+// Called inside a transaction, either by an authenticated manager or the local setup tool.
+export async function changeBoardManager(tx, propertyId, expected, nextId, actor) {
+  valid(typeof expected === 'string' && typeof nextId === 'string');
+  const property = await tx.property.findUnique({
+    where: { id: propertyId },
+    include: { boardManager: { include: { user: true } } },
+  });
+  check(property, 'Community not found.', 404);
+  const previous = property.boardManager;
+  check((property.boardManagerId || '') === expected, 'The appointment changed. Refresh and try again.', 409);
+  valid(expected !== nextId, 'Choose a different board member.');
+  const professional = await tx.member.findFirst({
+    where: { propertyId, active: true, demo: true, role: 'manager' },
+  });
+  if (!actor) check(!professional, 'Use Property & People as the current property manager.');
+  let next = null;
+  if (nextId) {
+    next = await tx.member.findFirst({
+      where: {
+        id: nextId,
+        propertyId,
+        active: true,
+        demo: true,
+        role: 'board',
+        unit: { is: { propertyId, occupancy: 'Owner' } },
+      },
+      include: { user: true },
+    });
+    check(next, 'Choose an active board member with portal access in this community.');
+    // Full appointment replaces limited delegation. Transfer leaves normal board access.
+    if (next.delegated) await tx.member.update({ where: { id: next.id }, data: { delegated: false } });
+  } else {
+    check(professional, 'Transfer management to another board member before ending this appointment.', 409);
+  }
+  const updated = await tx.property.updateMany({
+    where: { id: propertyId, boardManagerId: expected || null },
+    data: { boardManagerId: nextId || null },
+  });
+  check(updated.count === 1, 'The appointment changed. Refresh and try again.', 409);
+  await tx.entry.create({
+    data: {
+      kind: 'board-manager-change',
+      propertyId,
+      data: {
+        previousId: expected,
+        previousName: previous?.user.name || '',
+        nextId,
+        nextName: next?.user.name || '',
+        by: actor?.name || 'Local setup',
+      },
+      changes: {
+        create: {
+          actor: actor?.id || 'local-setup',
+          action: next ? (previous ? 'transfer' : 'appoint') : 'end',
+        },
+      },
+    },
+  });
+  for (const member of [previous, next]) {
+    if (!member) continue;
+    const title = member === next ? 'You are now the manager for ' : 'Your manager appointment ended at ';
+    await tx.entry.create({
+      data: { kind: 'notification', propertyId, owner: member.id, data: { title: title + property.name } },
+    });
+  }
+  return { previousId: expected, nextId };
+}
+
 export async function act(tx, m, b) {
   const { propertyId, role } = m;
   const now = new Date(),
@@ -66,9 +142,9 @@ export async function act(tx, m, b) {
     });
     return publicEntry(m, entry);
   };
-  const notify = async (where, title) => {
-    const recipients = await tx.member.findMany({ where: { ...where, propertyId, active: true } });
-    for (const r of recipients) await add('notification', { title }, { owner: r.id });
+  const notify = async (where, title, extra = {}) => {
+    const recipients = await tx.member.findMany({ where: { ...where, propertyId, ...portalMember } });
+    for (const r of recipients) await add('notification', { title, ...extra }, { owner: r.id });
   };
   const find = async (kind, id = b.id) => {
     const entry = await tx.entry.findFirst({ where: { propertyId, id: String(id), kind } });
@@ -98,10 +174,13 @@ export async function act(tx, m, b) {
   };
   const target = async () => {
     const p = await person();
-    valid(p.active && p.unit);
+    valid(p.active && p.unit?.occupancy === 'Owner' && ['resident', 'board'].includes(p.role));
     return { owner: p.id, suite: p.unit.suite };
   };
   switch (b.action) {
+    case 'board-manager':
+      check(m.manager);
+      return changeBoardManager(tx, propertyId, b.previousId, b.memberId, m);
     case 'request': {
       check(m.resident);
       const title = text('title'),
@@ -310,6 +389,7 @@ export async function act(tx, m, b) {
       valid(Array.isArray(b.charges) && b.charges.length > 0);
       for (const c of b.charges) {
         const charge = await find('charge', c.id);
+        check(charge.owner === m.id, 'You can only pay your own charges.');
         const amount = cents(c.amount);
         valid(
           charge.status === 'due' && amount <= charge.data.amountCents,
@@ -365,28 +445,22 @@ export async function act(tx, m, b) {
     }
     case 'document': {
       check(m.insights);
-      const audience = choice(
-        b.audience,
-        m.admin ? ['community', 'board', 'private'] : ['community', 'board'],
+      const audience = b.audience;
+      check(
+        publishingOptions(m).some(([key]) => key === audience),
+        'Choose an authorized audience.',
       );
       const recipient = audience === 'private' ? await target() : {};
       valid(b.files?.length === 1);
       const [file] = uploads(b.files);
       valid(file.bytes.subarray(0, 5).toString() === '%PDF-', 'Choose a PDF file.');
       const title = text('title');
-      await notify(
-        recipient.owner
-          ? { id: recipient.owner }
-          : audience === 'board'
-            ? { role: { in: ['board', 'manager'] } }
-            : {},
-        'New document · ' + title,
-      );
-      return add(
+      const doc = await add(
         'document',
         {
           title,
           audience,
+          sharedBy: m.name,
           category: 'forms',
           categoryLabel: 'Forms & Notices',
           filename: file.name,
@@ -396,6 +470,19 @@ export async function act(tx, m, b) {
         recipient,
         b.files,
       );
+      const recipients = { role: { in: documentReaders(audience) } };
+      if (audience === 'staff') {
+        const { boardManagerId } = await tx.property.findUnique({ where: { id: propertyId } });
+        if (boardManagerId)
+          await notify({ id: boardManagerId, role: 'board' }, 'New document · ' + title, {
+            documentAudience: audience,
+          });
+      }
+      await notify(recipient.owner ? { id: recipient.owner } : recipients, 'New document · ' + title, {
+        documentAudience: audience,
+      });
+      // A manager can deliver an owners-only PDF without keeping an accessible copy.
+      return visible(m, { propertyId, kind: 'document', data: doc, ...recipient }) ? doc : { ok: true };
     }
     case 'register': {
       check(m.resident);
@@ -419,7 +506,7 @@ export async function act(tx, m, b) {
       );
     }
     case 'attendance': {
-      check(role === 'manager');
+      check(m.manager);
       const row = await find('registration');
       check(row.status === 'registered');
       return update(row, { attendedAt: stamp }, 'attended');
@@ -503,7 +590,7 @@ export async function act(tx, m, b) {
     case 'member': {
       check(m.admin);
       const role = choice(b.role, Object.keys(titles));
-      check(role !== 'manager' || m.role === 'manager');
+      check(role !== 'manager' || m.manager);
       let unitId = null;
       if (['resident', 'board'].includes(role)) {
         const unit = await tx.unit.findFirst({
@@ -511,10 +598,8 @@ export async function act(tx, m, b) {
         });
         valid(unit, 'Choose a vacant suite.');
         unitId = unit.id;
-        await tx.unit.update({
-          where: { id: unit.id },
-          data: { occupancy: choice(b.occupancy, ['Owner', 'Tenant']) },
-        });
+        valid(b.occupancy === undefined || b.occupancy === 'Owner', 'Resident access is for owners only.');
+        await tx.unit.update({ where: { id: unit.id }, data: { occupancy: 'Owner' } });
       }
       const user = await tx.user.create({ data: { name: text('name') } });
       const member = await tx.member.create({
@@ -529,13 +614,15 @@ export async function act(tx, m, b) {
       check(m.admin);
       const member = await person();
       check(member.id !== m.id && member.active && member.role !== 'manager');
+      const property = await tx.property.findUnique({ where: { id: propertyId } });
+      check(property.boardManagerId !== member.id, 'Transfer or end the manager appointment first.', 409);
       if (b.operation === 'remove') {
         if (member.unitId) await add('move-out', { date: today() }, { owner: member.id });
         if (member.unitId)
           await tx.unit.update({ where: { id: member.unitId }, data: { occupancy: 'Vacant' } });
         return tx.member.update({ where: { id: member.id }, data: { active: false } });
       }
-      check(member.unitId && role === 'manager');
+      check(member.unitId && m.manager);
       if (b.operation === 'delegate') {
         check(member.role === 'board');
         return tx.member.update({ where: { id: member.id }, data: { delegated: !member.delegated } });
