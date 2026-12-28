@@ -299,7 +299,7 @@
             <a class="alt-btn-primary hero-inline-pay-btn" href="payments.html">Pay now</a>
           </div>
         </div>`
-      : `<div class="hero-inline-weather" aria-label="Local weather in Calgary, AB: -2°C, Snowing">
+      : `<div class="hero-inline-weather" data-toggle-board-badge role="button" tabindex="0" aria-pressed="${document.documentElement.dataset.boardBadgeVisible !== 'false'}" title="Show or hide Board Member badge" aria-label="Toggle Board Member badge. Local weather in Calgary, AB: -2°C, Snowing">
           <div class="hero-weather-snow" aria-hidden="true">
             <span class="snow-flake f1"></span>
             <span class="snow-flake f2"></span>

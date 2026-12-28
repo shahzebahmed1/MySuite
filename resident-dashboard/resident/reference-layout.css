@@ -111,3 +111,7 @@ html[data-community-underline="full"] #alt-dashboard :is(.alt-card,.hero-payment
 html[data-reference-layout] #alt-dashboard .hero-weather-snow .snow-flake { color:#fff; }
 @media(prefers-reduced-motion:reduce) { html[data-reference-layout] #alt-dashboard .snow-flake, html[data-reference-layout] #alt-dashboard .hero-inline-weather-icon :is(.snow-cloud,.snow-dot) { animation:none; } }
 
+
+html[data-board-badge-visible="false"] #alt-dashboard .hero-role-badge { display:none; }
+#alt-dashboard [data-toggle-board-badge] { cursor:pointer; border-radius:8px; }
+#alt-dashboard [data-toggle-board-badge]:focus-visible { outline:2px solid currentColor; outline-offset:5px; }
